@@ -143,23 +143,23 @@ func main() {
 	defer provider.Shutdown(ctx)
 
 	// Demonstrate Counter usage
-	counter.Inc(ctx)         // Increment by 1
-	counter.Add(ctx, 10)     // Add specific value
+	counter.Inc(ctx)     // Increment by 1
+	counter.Add(ctx, 10) // Add specific value
 
 	// Demonstrate UpDownCounter usage
-	upDownCounter.Inc(ctx)   // Increment by 1
+	upDownCounter.Inc(ctx)     // Increment by 1
 	upDownCounter.Add(ctx, 10) // Add specific value
-	upDownCounter.Dec(ctx)   // Decrement by 1
+	upDownCounter.Dec(ctx)     // Decrement by 1
 
 	// Demonstrate Histogram usage
 	// Record various measurements to show distribution
-	histogram.Record(1)      // Very small value
-	histogram.Record(20)     // Small value
-	histogram.Record(30)     // Medium value
-	histogram.Record(101)    // Above medium value
-	histogram.Record(2000)   // Large value
-	histogram.Record(9000)   // Very large value
-	histogram.Record(20000)  // Extreme value
+	histogram.Record(1)     // Very small value
+	histogram.Record(20)    // Small value
+	histogram.Record(30)    // Medium value
+	histogram.Record(101)   // Above medium value
+	histogram.Record(2000)  // Large value
+	histogram.Record(9000)  // Very large value
+	histogram.Record(20000) // Extreme value
 
 	// Start HTTP server to expose metrics
 	// Metrics will be available at http://localhost:8000/metrics

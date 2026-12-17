@@ -29,6 +29,13 @@ const (
 	summaryRunes = 90
 )
 
+// legacyExampleModule is the old in-repo example module; its packages moved to
+// gogf/examples, so code that imports them does not compile as written.
+const (
+	legacyExampleModule = "github.com/gogf/gf/example/"
+	legacyExampleNote   = "> **说明**：本文代码引用的 `github.com/gogf/gf/example/...` 包来自已迁移的旧示例模块，照抄无法编译。请替换为当前项目模块下的对应包（如 `<module>/api/...`、`<module>/internal/controller/...`）；可运行的完整代码见 `examples/` 目录。"
+)
+
 // categoryOrder lists the top-level folders in the order a developer usually
 // needs them; folders not listed here follow in name order.
 var categoryOrder = []string{
@@ -162,9 +169,12 @@ func (m *Manager) header(ref Reference, body string) string {
 	if strings.HasPrefix(body, "# ") {
 		return ""
 	}
-	h := "# " + ref.Title + "\n\n"
+	h := "# " + strings.TrimSpace(markdown.Decoration(ref.Title)) + "\n\n"
 	if ref.Description != "" {
 		h += "> " + strings.Join(strings.Fields(ref.Description), " ") + "\n\n"
+	}
+	if strings.Contains(body, legacyExampleModule) {
+		h += legacyExampleNote + "\n\n"
 	}
 	return h
 }

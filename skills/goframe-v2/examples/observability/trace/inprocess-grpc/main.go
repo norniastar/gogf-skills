@@ -72,9 +72,9 @@ func GetUser(ctx context.Context, id int) g.Map {
 	m := g.Map{}
 	gutil.MapMerge(
 		m,
-		GetInfo(ctx, id),    // Basic user information
-		GetDetail(ctx, id),  // Detailed user information
-		GetScores(ctx, id),  // User scores
+		GetInfo(ctx, id),   // Basic user information
+		GetDetail(ctx, id), // Detailed user information
+		GetScores(ctx, id), // User scores
 	)
 	return m
 }

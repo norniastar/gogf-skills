@@ -69,10 +69,10 @@ func init() {
 	// 2. Target namespace
 	// 3. ConfigMap name and data item
 	adapter, err := kubecm.New(gctx.GetInitCtx(), kubecm.Config{
-		ConfigMap:  configmapName,     // Name of the ConfigMap to use
+		ConfigMap:  configmapName,       // Name of the ConfigMap to use
 		DataItem:   dataItemInConfigmap, // Key in the ConfigMap data field
-		Namespace:  namespace,         // Kubernetes namespace
-		KubeClient: kubeClient,        // Kubernetes API client
+		Namespace:  namespace,           // Kubernetes namespace
+		KubeClient: kubeClient,          // Kubernetes API client
 	})
 	if err != nil {
 		// Log fatal error if adapter initialization fails

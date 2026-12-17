@@ -4,6 +4,7 @@ package examples
 
 import (
 	"fmt"
+	"go/format"
 	"io"
 	"io/fs"
 	"os"
@@ -129,7 +130,7 @@ func (m *Manager) IndexContent(list []Example) string {
 		last string
 	)
 	b.WriteString("# GoFrame 示例索引\n\n")
-	b.WriteString("每个目录是一个完整、可运行的项目（含 README、配置与代码）。完整工程结构优先参考 `practices/`；集成某个中间件时打开对应目录即可。\n")
+	b.WriteString("每个目录是一个完整、可运行的项目（含 README、配置与代码）。完整工程结构优先参考 `practices/`；集成某个中间件时打开对应目录即可。示例不附带 `go.sum`，要在本地运行时先执行 `go mod tidy`。\n")
 	for _, e := range list {
 		group, _, _ := strings.Cut(e.RelativePath, "/")
 		if group != last {
@@ -177,8 +178,24 @@ func copyDir(src, dst string) error {
 		if err != nil {
 			return err
 		}
+		if filepath.Ext(p) == ".go" {
+			return copyGoFile(p, target, info.Mode().Perm())
+		}
 		return copyFile(p, target, info.Mode().Perm())
 	})
+}
+
+// copyGoFile writes src gofmt-formatted, so examples match the formatting the
+// skill asks the agent to keep. Files that do not parse are copied unchanged.
+func copyGoFile(src, dst string, perm fs.FileMode) error {
+	content, err := os.ReadFile(src)
+	if err != nil {
+		return err
+	}
+	if formatted, err := format.Source(content); err == nil {
+		content = formatted
+	}
+	return os.WriteFile(dst, content, perm)
 }
 
 func copyFile(src, dst string, perm fs.FileMode) error {

@@ -49,7 +49,7 @@ func init() {
 	// 2. Detects the current namespace
 	// 3. Sets up the Kubernetes client
 	adapter, err := kubecm.New(gctx.GetInitCtx(), kubecm.Config{
-		ConfigMap: configmapName,     // Name of the ConfigMap to use
+		ConfigMap: configmapName,       // Name of the ConfigMap to use
 		DataItem:  dataItemInConfigmap, // Key in the ConfigMap data field
 	})
 	if err != nil {

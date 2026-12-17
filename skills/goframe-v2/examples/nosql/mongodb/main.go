@@ -22,10 +22,10 @@ import (
 // UserItem represents a user document in MongoDB
 // Using BSON tags to map struct fields to MongoDB document fields
 type UserItem struct {
-	Id        primitive.ObjectID `bson:"_id,omitempty"`  // MongoDB document ID
-	Name      string            `bson:"name,omitempty"`  // User name
-	CreatedAt int64             `bson:"created_at,omitempty"` // Creation timestamp
-	UpdatedAt int64             `bson:"updated_at,omitempty"` // Last update timestamp
+	Id        primitive.ObjectID `bson:"_id,omitempty"`        // MongoDB document ID
+	Name      string             `bson:"name,omitempty"`       // User name
+	CreatedAt int64              `bson:"created_at,omitempty"` // Creation timestamp
+	UpdatedAt int64              `bson:"updated_at,omitempty"` // Last update timestamp
 }
 
 // main demonstrates basic MongoDB operations using GoFrame

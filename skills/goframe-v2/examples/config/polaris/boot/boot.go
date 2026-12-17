@@ -37,13 +37,13 @@ func init() {
 
 		// Configure file group and name
 		// These identify the specific configuration to use
-		fileGroup = "TestGroup" // Group name for the configuration
+		fileGroup = "TestGroup"   // Group name for the configuration
 		fileName  = "config.yaml" // Configuration file name
 
 		// Configure paths and directories
 		// These specify where to find and store files
 		path   = "manifest/config/polaris.yaml" // Path to Polaris configuration
-		logDir = "/tmp/polaris/log" // Directory for log files
+		logDir = "/tmp/polaris/log"             // Directory for log files
 	)
 
 	// Create Polaris adapter with configuration

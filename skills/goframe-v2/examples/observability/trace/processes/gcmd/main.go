@@ -26,8 +26,8 @@ import (
 // Main command definition for the main process
 var (
 	Main = &gcmd.Command{
-		Name:  "main",                // Command name
-		Brief: "main process",        // Brief description
+		Name:  "main",         // Command name
+		Brief: "main process", // Brief description
 		Func: func(ctx context.Context, parser *gcmd.Parser) (err error) {
 			// Log main process execution with trace context
 			g.Log().Debug(ctx, `this is main process`)

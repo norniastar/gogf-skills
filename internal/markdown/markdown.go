@@ -14,13 +14,17 @@ import (
 )
 
 var (
-	frontMatterRe   = regexp.MustCompile(`^---\r?\n([\s\S]+?)\r?\n---\r?\n?`)
-	imageRe         = regexp.MustCompile(`!\[[^\]]*\]\([^)]*\)`)
-	themeImportRe   = regexp.MustCompile(`(?m)^import \w+ from '@theme/[^']+';[ \t]*\r?\n?`)
-	tabItemOpenRe   = regexp.MustCompile(`^\s*<TabItem\b[^>]*\blabel="([^"]*)"[^>]*>\s*$`)
-	tabTagRe        = regexp.MustCompile(`^\s*</?(Tabs|TabItem)\b[^>]*>\s*$`)
-	admonitionOpen  = regexp.MustCompile(`^:::\s*(\w+)\s*(.*)$`)
-	blankLinesRe    = regexp.MustCompile(`\n{3,}`)
+	frontMatterRe  = regexp.MustCompile(`^---\r?\n([\s\S]+?)\r?\n---\r?\n?`)
+	imageRe        = regexp.MustCompile(`!\[[^\]]*\]\([^)]*\)`)
+	themeImportRe  = regexp.MustCompile(`(?m)^import \w+ from '@theme/[^']+';[ \t]*\r?\n?`)
+	tabItemOpenRe  = regexp.MustCompile(`^\s*<TabItem\b[^>]*\blabel="([^"]*)"[^>]*>\s*$`)
+	tabTagRe       = regexp.MustCompile(`^\s*</?(Tabs|TabItem)\b[^>]*>\s*$`)
+	admonitionOpen = regexp.MustCompile(`^:::\s*(\w+)\s*(.*)$`)
+	blankLinesRe   = regexp.MustCompile(`\n{3,}`)
+	emptyHeadingRe = regexp.MustCompile(`(?m)^#{1,6}[ \t]*$`)
+	// fenceAtEndRe matches a code line whose closing fence was written at the
+	// end of the line, e.g. "  </p> ```", which leaves the fence open.
+	fenceAtEndRe    = regexp.MustCompile("^((?:> ?)*)(.*\\S)\\s*```\\s*$")
 	inlineLinkRe    = regexp.MustCompile(`\[([^\]]*)\]\(([^)\s]+)\)`)
 	admonitionTitle = map[string]string{
 		"tip":     "提示",
@@ -60,7 +64,9 @@ func Body(content string) string {
 	body = imageRe.ReplaceAllString(body, "")
 	body = themeImportRe.ReplaceAllString(body, "")
 	body = strings.ReplaceAll(body, "<DocCardList />", "")
+	body = Decoration(body)
 	body = convertBlocks(body)
+	body = emptyHeadingRe.ReplaceAllString(body, "")
 	body = blankLinesRe.ReplaceAllString(body, "\n\n")
 	return strings.TrimSpace(body)
 }
@@ -76,7 +82,13 @@ func convertBlocks(body string) string {
 	)
 	for _, line := range lines {
 		trimmed := strings.TrimSpace(line)
-		if strings.HasPrefix(trimmed, "```") {
+		if inFence {
+			if m := fenceAtEndRe.FindStringSubmatch(line); m != nil && !strings.HasPrefix(strings.TrimSpace(strings.TrimLeft(line, "> ")), "```") {
+				out = append(out, prefix(inAdmonition)+m[1]+m[2])
+				line, trimmed = m[1]+"```", "```"
+			}
+		}
+		if strings.HasPrefix(strings.TrimLeft(trimmed, "> "), "```") {
 			inFence = !inFence
 		}
 		if !inFence {
@@ -119,6 +131,13 @@ func convertBlocks(body string) string {
 		out = append(out, line)
 	}
 	return strings.Join(out, "\n")
+}
+
+// Decoration removes the site's emphasis emoji, which only cost the agent
+// tokens: "代码生成-gen(🔥重点🔥)" becomes "代码生成-gen".
+func Decoration(s string) string {
+	s = strings.ReplaceAll(s, "(🔥重点🔥)", "")
+	return strings.ReplaceAll(s, "🔥", "")
 }
 
 func prefix(inAdmonition bool) string {

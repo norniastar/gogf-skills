@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"go/format"
 	"io/fs"
 	"net/url"
 	"os"
@@ -88,6 +90,81 @@ func TestRelativeLinks(t *testing.T) {
 					t.Errorf("%s:%d: broken link %q", p, i+1, m[1])
 				}
 			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+var (
+	mdxLeftoverRe  = regexp.MustCompile(`(?m)^:::|</?(Tabs|TabItem|DocCardList)\b|^import \w+ from '@theme/`)
+	emptyHeadingRe = regexp.MustCompile(`(?m)^#{1,6}[ \t]*$`)
+)
+
+// TestReferenceHygiene checks every reference document for the site-only
+// syntax and formatting faults that mislead an agent reading raw Markdown.
+func TestReferenceHygiene(t *testing.T) {
+	var count int
+	err := filepath.WalkDir(filepath.Join(testSkillPath, "references"), func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || d.Name() == "README.MD" || !strings.EqualFold(filepath.Ext(p), ".md") {
+			return err
+		}
+		count++
+		content, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		text := string(content)
+		if !strings.HasPrefix(text, "# ") {
+			t.Errorf("%s: does not start with a title", p)
+		}
+		var fences int
+		for _, line := range strings.Split(text, "\n") {
+			if strings.HasPrefix(strings.TrimSpace(strings.TrimLeft(line, "> ")), "```") {
+				fences++
+			}
+		}
+		if fences%2 != 0 {
+			t.Errorf("%s: unbalanced code fences", p)
+		}
+		prose := regexp.MustCompile("(?s)```.*?```").ReplaceAllString(text, "")
+		if m := mdxLeftoverRe.FindString(prose); m != "" {
+			t.Errorf("%s: Docusaurus/MDX syntax left: %q", p, m)
+		}
+		if emptyHeadingRe.MatchString(prose) {
+			t.Errorf("%s: empty heading", p)
+		}
+		if strings.Contains(text, "🔥") {
+			t.Errorf("%s: decoration emoji left", p)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if count == 0 {
+		t.Fatal("no reference documents found")
+	}
+}
+
+// TestExamplesFormatted checks that every example Go file is gofmt-clean, as
+// the skill tells the agent its own code must be.
+func TestExamplesFormatted(t *testing.T) {
+	err := filepath.WalkDir(filepath.Join(testSkillPath, "examples"), func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || filepath.Ext(p) != ".go" {
+			return err
+		}
+		content, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		formatted, err := format.Source(content)
+		if err != nil {
+			t.Errorf("%s: %v", p, err)
+		} else if !bytes.Equal(content, formatted) {
+			t.Errorf("%s: not gofmt-formatted", p)
 		}
 		return nil
 	})

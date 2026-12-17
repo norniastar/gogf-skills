@@ -38,7 +38,7 @@ func init() {
 		// This defines how to connect to the Nacos server
 		serverConfig = constant.ServerConfig{
 			IpAddr: "localhost", // Nacos server address
-			Port:   8848,       // Nacos server port
+			Port:   8848,        // Nacos server port
 		}
 
 		// Configure Nacos client settings
@@ -60,8 +60,8 @@ func init() {
 	// The adapter implements gcfg.Adapter interface for configuration management
 	adapter, err := nacos.New(ctx, nacos.Config{
 		ServerConfigs: []constant.ServerConfig{serverConfig}, // Server connection settings
-		ClientConfig:  clientConfig,                         // Client behavior settings
-		ConfigParam:   configParam,                          // Configuration retrieval settings
+		ClientConfig:  clientConfig,                          // Client behavior settings
+		ConfigParam:   configParam,                           // Configuration retrieval settings
 	})
 	if err != nil {
 		// Log fatal error if client initialization fails

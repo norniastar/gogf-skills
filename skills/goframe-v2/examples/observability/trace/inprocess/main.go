@@ -28,9 +28,9 @@ import (
 
 // Service configuration constants
 const (
-	serviceName = "inprocess"                              // Name of the service for tracing
-	endpoint    = "localhost:6831"                         // Tracing endpoint
-	path        = "adapt_******_******/api/otlp/traces"   // Tracing path
+	serviceName = "inprocess"                           // Name of the service for tracing
+	endpoint    = "localhost:6831"                      // Tracing endpoint
+	path        = "adapt_******_******/api/otlp/traces" // Tracing path
 )
 
 // main initializes tracing and demonstrates function call tracing
@@ -71,9 +71,9 @@ func GetUser(ctx context.Context, id int) g.Map {
 	m := g.Map{}
 	gutil.MapMerge(
 		m,
-		GetInfo(ctx, id),    // Basic user information
-		GetDetail(ctx, id),  // Detailed user information
-		GetScores(ctx, id),  // User scores
+		GetInfo(ctx, id),   // Basic user information
+		GetDetail(ctx, id), // Detailed user information
+		GetScores(ctx, id), // User scores
 	)
 	return m
 }

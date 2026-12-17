@@ -36,3 +36,17 @@ func TestSummary(t *testing.T) {
 		t.Errorf("Summary() = %q", got)
 	}
 }
+
+func TestBodyRepairsUpstreamQuirks(t *testing.T) {
+	in := "## 注意事项🔥\n\n#### \n\n> ```yaml\n> msg: |\n>   </p> ```\n\nafter\n:::tip\ninside\n:::"
+	want := "## 注意事项\n\n> ```yaml\n> msg: |\n>   </p>\n> ```\n\nafter\n\n> **提示**\n>\n> inside"
+	if got := Body(in); got != want {
+		t.Errorf("Body() =\n%q\nwant\n%q", got, want)
+	}
+}
+
+func TestDecoration(t *testing.T) {
+	if got := Decoration("代码生成-gen(🔥重点🔥)"); got != "代码生成-gen" {
+		t.Errorf("Decoration() = %q", got)
+	}
+}

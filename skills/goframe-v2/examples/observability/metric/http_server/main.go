@@ -48,11 +48,11 @@ func main() {
 	// Initialize OpenTelemetry provider with Prometheus exporter
 	// This sets up automatic collection of HTTP server metrics
 	provider := otelmetric.MustProvider(
-		otelmetric.WithReader(exporter),           // Configure the metrics reader
-		otelmetric.WithBuiltInMetrics(),           // Enable built-in metrics collection
+		otelmetric.WithReader(exporter), // Configure the metrics reader
+		otelmetric.WithBuiltInMetrics(), // Enable built-in metrics collection
 	)
-	provider.SetAsGlobal()                         // Set as the global metrics provider
-	defer provider.Shutdown(ctx)                   // Ensure clean shutdown of the provider
+	provider.SetAsGlobal()       // Set as the global metrics provider
+	defer provider.Shutdown(ctx) // Ensure clean shutdown of the provider
 
 	// Create and configure the HTTP server
 	s := g.Server()

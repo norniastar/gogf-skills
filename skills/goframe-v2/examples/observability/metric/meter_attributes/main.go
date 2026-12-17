@@ -101,16 +101,16 @@ func main() {
 
 	// Initialize OpenTelemetry provider with Prometheus exporter
 	provider := otelmetric.MustProvider(
-		otelmetric.WithReader(exporter),           // Configure the metrics reader
-		otelmetric.WithBuiltInMetrics(),           // Enable built-in metrics collection
+		otelmetric.WithReader(exporter), // Configure the metrics reader
+		otelmetric.WithBuiltInMetrics(), // Enable built-in metrics collection
 	)
-	provider.SetAsGlobal()                         // Set as the global metrics provider
-	defer provider.Shutdown(ctx)                   // Ensure clean shutdown of the provider
+	provider.SetAsGlobal()       // Set as the global metrics provider
+	defer provider.Shutdown(ctx) // Ensure clean shutdown of the provider
 
 	// Demonstrate Counter usage
 	// All operations will include meter-level attributes
-	counter.Inc(ctx)         // Increment by 1
-	counter.Add(ctx, 10)     // Add specific value
+	counter.Inc(ctx)     // Increment by 1
+	counter.Add(ctx, 10) // Add specific value
 
 	// Start HTTP server to expose metrics
 	// Metrics will show both meter-level and metric-specific attributes

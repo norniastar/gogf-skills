@@ -309,7 +309,8 @@ YAML 允许使用两个感叹号，强制转换数据类型。
 > ```javascript
 > message: |
 >   <p style="color: red">     段落
->   </p> ```
+>   </p>
+> ```
 
 转为 JavaScript 如下。
 

@@ -1,4 +1,4 @@
-# ORM链式操作(🔥重点🔥)
+# ORM链式操作
 
 > GoFrame框架中gdb的链式操作方式，这是一种灵活且官方推荐的数据库操作方式。通过db.Model或tx.Model方法，可以基于数据表返回链式操作对象*Model，支持多种数据库操作，如Replace、Save、InsertGetId等，并详细说明了每种数据库的支持情况。
 
