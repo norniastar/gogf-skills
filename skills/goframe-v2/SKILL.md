@@ -11,9 +11,9 @@ This skill bundles the official GoFrame documentation (Chinese, `references/`) a
 ## Workflow
 
 1. **Check the version.** Read `github.com/gogf/gf/v2` in `go.mod`. If a method you need is missing from the docs or examples, check that it exists in that version, e.g. `go doc github.com/gogf/gf/v2/database/gdb Model.Unscoped`, instead of guessing.
-2. **Follow the project first.** Read neighbouring code for its layering, response format, error codes and naming. When the project already does something differently from the defaults below, keep the project's way and mention the difference only if it causes a bug.
+2. **Follow the project first.** Read neighbouring code for its layering, response format, error codes and naming. When the project already does something differently from the defaults below, keep the project's way and mention the difference only if it causes a bug. If a request conflicts with how GoFrame behaves (for example, adding a `deleted_at IS NULL` filter the ORM already adds), point to the relevant document and explain the effect; if the user still wants it, do it their way.
 3. **Look things up on demand.** Search [`references/README.MD`](./references/README.MD) (one line per document) for the component or method, e.g. `grep -n "gdb\|事务" references/README.MD`, then open only the documents you need. For a whole service, start from an example in [`examples/README.MD`](./examples/README.MD).
-4. **Implement**, using the layout and rules below.
+4. **Implement**, using the layout and rules below. If the planned approach hits an obstacle, try another way within the same scope. Before delivering something different from what was asked (another library, a different API shape, a skipped feature), check with the user.
 5. **Verify** (see [Verify your work](#verify-your-work)) before reporting the task as done.
 
 ## Project layout
@@ -93,4 +93,4 @@ go test ./...     # or the package you changed: go test ./internal/service/user/
 
 - After changing `api/` structs, run `gf gen ctrl`; after a schema change, run `gf gen dao`; then build again.
 - For an HTTP change, start the service (`gf run main.go` or `go run main.go`) and call the endpoint with `curl`, or open the generated OpenAPI page if the project enables it, to confirm the route, validation and response shape.
-- If a step cannot run here (no database, no gf CLI, no network), say which step was skipped and why instead of reporting success.
+- If a step cannot run here (no database, no gf CLI, no network), finish everything else, then say which step was skipped, why, and the command the user should run. Do not report that step as passed.
