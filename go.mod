@@ -1,4 +1,4 @@
-module main
+module gogf-skills
 
 go 1.23.0
 
