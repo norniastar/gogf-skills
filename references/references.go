@@ -227,8 +227,7 @@ func relLink(fromDir, to, anchor string) string {
 }
 
 // IndexContent renders references/README.MD: one section per top-level
-// folder, each entry with a one-sentence summary, so an agent can grep or
-// skim it and open only the documents it needs.
+// folder, each entry with a one-sentence summary.
 func (m *Manager) IndexContent(refs []Reference) string {
 	groups := map[string][]Reference{}
 	for _, ref := range refs {
@@ -240,7 +239,7 @@ func (m *Manager) IndexContent(refs []Reference) string {
 	}
 	var b strings.Builder
 	b.WriteString("# GoFrame 文档索引\n\n")
-	b.WriteString("每行一篇文档：链接 + 一句话摘要。先用关键字检索本文件（如组件名 `gdb`、`ghttp`，或方法名），只打开需要的文档；不要整篇通读。\n\n")
+	b.WriteString("每行一篇文档：链接 + 一句话摘要，按主题分组。\n\n")
 	for _, category := range orderedCategories(groups) {
 		fmt.Fprintf(&b, "## %s\n\n", category)
 		for _, ref := range groups[category] {

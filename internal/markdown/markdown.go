@@ -176,7 +176,6 @@ func RewriteLinks(body string, resolve func(target string) string) string {
 }
 
 // Summary returns the first sentence of text, cut to at most maxRunes runes.
-// Index tables use it so the agent can scan hundreds of entries cheaply.
 func Summary(text string, maxRunes int) string {
 	text = strings.Join(strings.Fields(text), " ")
 	text = strings.ReplaceAll(text, "|", "/")
