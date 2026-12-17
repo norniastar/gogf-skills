@@ -6,7 +6,7 @@ GoFrame Skills is an AI skill set tailored for the GoFrame framework, designed t
 - 💡 **Rich Practical Examples**: Includes code examples for various project types such as HTTP services and gRPC microservices to help you get started quickly.
 - 🤖 **AI-Powered Development**: Empowers AI to deeply understand GoFrame conventions and best practices, generating high-quality, production-ready code.
 
-> This repository is a fork of [gogf/skills](https://github.com/gogf/skills). It regenerates the bundled documentation from the latest gf-site and gogf/examples, and rewrites `SKILL.md` for current coding agents: shorter instructions with the reason behind each rule, on-demand lookup through compact indexes, and explicit verification steps.
+> This repository is a fork of [gogf/skills](https://github.com/gogf/skills). It regenerates the bundled documentation from the latest gf-site and gogf/examples, and rewrites `SKILL.md` along the Claude Code best practices and the OpenAI GPT-6.3 guide: only what an agent cannot read from the project, the commands that check the work, and what to do when a task does not go as planned.
 
 ## What's inside
 
