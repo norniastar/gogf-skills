@@ -20,16 +20,10 @@ This skill bundles the official GoFrame documentation (Chinese, `references/`) a
 
 New HTTP or gRPC projects start from `gf init <name>` (see [项目创建-init](./references/开发工具/项目创建-init.md)); the complete reference implementations are [practices/user-http-service](./examples/practices/user-http-service) and [practices/user-grpc-service](./examples/practices/user-grpc-service).
 
-| Path | Contains | Written by |
-| --- | --- | --- |
-| `api/<module>/v1/` | Request/response structs: `g.Meta` path/method tags, `v:` validation tags | You |
-| `internal/controller/<module>/` | One method per API, mapping request → service call → response | `gf gen ctrl` creates the files; you fill in method bodies |
-| `internal/service/<domain>/` | Business logic as a concrete `Service` struct built by `New()` | You |
-| `internal/dao/`, `internal/model/do/`, `internal/model/entity/` | Table access objects and models | `gf gen dao` only |
-| `manifest/config/config.yaml` | Runtime config (server, database, logger, redis) | You |
-| `hack/config.yaml` | gf CLI settings, e.g. the `gen dao` database link | You |
-
-- Files headed `Code generated ... DO NOT EDIT` are overwritten by the next `gf gen` run, so edits there are lost. To change a table model, change the schema and run `gf gen dao`; to add an endpoint, add the `Req`/`Res` structs under `api/` and run `gf gen ctrl`. If you cannot run the generator (no gf CLI or no database), give the user the command to run instead of writing those files by hand.
+- Generated code is overwritten by the next `gf gen` run, so change its source and regenerate instead of editing it:
+  - `internal/dao/`, `internal/model/do/`, `internal/model/entity/` come from `gf gen dao` (database schema plus the `gen dao` settings in `hack/config.yaml`).
+  - `internal/controller/<module>/` files and method stubs come from `gf gen ctrl` (the `Req`/`Res` structs in `api/<module>/v1/`); you write the method bodies.
+  - If you cannot run the generator (no gf CLI or no database), give the user the command to run instead of writing those files by hand.
 - Put business logic directly in `internal/service/<domain>` as plain structs, as the practice examples do. Use the `internal/logic` + `gf gen service` interface-registration pattern only when the project already uses it or the user asks for it; it adds an indirection layer most services do not need.
 
 ## Database (ORM)
@@ -68,11 +62,10 @@ _, err = dao.User.Ctx(ctx).Data(g.Map{"nickname": in.Nickname}).Where("id", in.I
 - Run multi-statement writes in `dao.X.Transaction(ctx, func(ctx context.Context, tx gdb.TX) error { ... })` and use the closure's `ctx` inside it: the transaction travels in that `ctx`, so `dao.Y.Ctx(ctx)` calls join it ([闭包操作](./references/核心组件/数据库ORM/ORM事务处理/ORM事务处理-闭包操作.md)).
 - For single-record queries, `Scan(&ptr)` into a nil pointer and check `ptr == nil` for "not found" instead of comparing with `sql.ErrNoRows` ([详情](./references/核心组件/数据库ORM/ORM最佳实践/查询时避免返回对象初始化及sql.ErrNoRows判断.md)).
 
-## Errors, validation and responses
+## Errors and validation
 
 - Create and wrap errors with `gerror` (`gerror.New`, `gerror.Wrap`, `gerror.NewCode(gcode.CodeNotFound, ...)`), not `errors.New` or `fmt.Errorf`: `gerror` keeps the stack trace and the error code that the response middleware turns into the API `code` field ([错误处理-最佳实践](./references/核心组件/错误处理/错误处理-最佳实践.md)).
 - Validate input with `v:` tags on the `Req` struct ([校验规则](./references/核心组件/数据校验/数据校验-校验规则.md)); the server validates before the controller runs, so do not repeat those checks by hand.
-- Controllers return `(res *XxxRes, err error)`; the standard response wrapper comes from `ghttp.MiddlewareHandlerResponse` or the project's own middleware ([统一返回结构](./references/快速开始/统一返回结构.md)).
 
 ## Style
 
