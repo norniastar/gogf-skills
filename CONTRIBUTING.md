@@ -1,18 +1,17 @@
 # Contributing
 
-Thanks for taking the time to join our community and start contributing!
+Thanks for taking the time to contribute!
 
-## With issues
+## Issues
 
-- Use the search tool before opening a new issue.
-- Please provide source code and commit sha if you found a bug.
-- Review existing issues and provide feedback or react to them.
+- Search existing issues before opening a new one.
+- For a wrong or missing instruction, include the prompt you used, what the agent did, and what you expected.
 
-## With pull requests
+## Pull requests
 
-- Open your pull request against `main`
+Open pull requests against `main`.
 
-## What to contribute
-
-- Test your prompt in [SKILL.md](.claude/skills/goframe-v2/SKILL.md) and make sure it works as expected.
-- Edit [SKILL.tpl.md](SKILL.tpl.md) and commit your changes.
+- `skills/goframe-v2/SKILL.md`, `references/` and `examples/` are generated. Change [SKILL.tpl.md](SKILL.tpl.md) or the generator (`main.go`, `references/`, `examples/`, `internal/`), then run `make skills`.
+- Documentation fixes belong upstream in [gogf/gf-site](https://github.com/gogf/gf-site); example fixes in [gogf/examples](https://github.com/gogf/examples). They reach this repository on the next `make sources && make skills`.
+- Keep `SKILL.md` short: add a rule only when an agent gets it wrong without it and cannot learn it from the docs or the project's code, and say why the rule exists.
+- Try the changed skill on a real task in a GoFrame project before opening the pull request, and run `make test`; it must pass.

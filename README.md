@@ -6,15 +6,25 @@ GoFrame Skills is an AI skill set tailored for the GoFrame framework, designed t
 - 💡 **Rich Practical Examples**: Includes code examples for various project types such as HTTP services and gRPC microservices to help you get started quickly.
 - 🤖 **AI-Powered Development**: Empowers AI to deeply understand GoFrame conventions and best practices, generating high-quality, production-ready code.
 
-> 🚧 Currently in Beta — feel free to try it out and contribute via [Issues](https://github.com/gogf/skills/issues) and [Pull Requests](https://github.com/gogf/skills/pulls)!
+> This repository is a fork of [gogf/skills](https://github.com/gogf/skills). It regenerates the bundled documentation from the latest gf-site and gogf/examples, and rewrites `SKILL.md` for current coding agents: shorter instructions with the reason behind each rule, on-demand lookup through compact indexes, and explicit verification steps.
 
+## What's inside
 
+| Path | Purpose |
+| --- | --- |
+| [`skills/goframe-v2/SKILL.md`](skills/goframe-v2/SKILL.md) | What the agent reads first: workflow, project layout, ORM/error conventions and how to verify changes |
+| [`skills/goframe-v2/references/`](skills/goframe-v2/references/README.MD) | Official GoFrame documentation (Chinese), one line per document in `README.MD` |
+| [`skills/goframe-v2/examples/`](skills/goframe-v2/examples/README.MD) | Complete example projects from gogf/examples |
+
+The agent loads only the skill's name and description until a task needs it, then opens individual documents and examples on demand.
 
 ## Installation
 
 ```bash
-npx skills add github.com/gogf/skills -g
+npx skills add github.com/norniastar/gogf-skills -g
 ```
+
+To install for Claude Code by hand, copy `skills/goframe-v2` into `~/.claude/skills/` (all projects) or `.claude/skills/` in a project.
 
 ## Check Updates
 
@@ -30,8 +40,7 @@ npx skills update
 
 ## Usage Example
 
-> ℹ️ It's recommended to use Claude Opus 4.6 or later for optimal code generation.
-
+> ℹ️ Use a current frontier coding model. Prompts that name the expected result (endpoints, tables, how to check it) work best.
 
 ### Create a new project with GoFrame skills
 
@@ -52,3 +61,13 @@ Add JWT authentication to the project. Only users logged in with valid credentia
 ```
 
 ![Create a new feature with GoFrame skills in Copilot](.github/assets/image2.png)
+
+## Regenerating the skill
+
+`references/` and `examples/` are generated; edit [`SKILL.tpl.md`](SKILL.tpl.md) and the generator, not the output.
+
+```bash
+make sources   # clone or update gogf/gf-site (docs) and gogf/examples into .upstream/
+make skills    # regenerate skills/goframe-v2 and run the checks
+make test      # gofmt, go vet, go test: front matter, template sync, every relative link
+```
