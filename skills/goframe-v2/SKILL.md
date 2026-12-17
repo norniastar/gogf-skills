@@ -76,9 +76,8 @@ _, err = dao.User.Ctx(ctx).Data(g.Map{"nickname": in.Nickname}).Where("id", in.I
 
 ## Style
 
-- Reuse existing helpers, services and constants before adding new ones; search the project first.
 - Prefer GoFrame components (`g.Cfg()`, `g.Log()`, `gcache`, `gconv`, `gtime`, `gclient`) over adding third-party libraries for the same job, unless the project already uses one.
-- Group three or more related declarations in one `var ( ... )` block, as the generated and example code does.
+- Group three or more related declarations in one `var ( ... )` block, as the example services do.
 
 ## Verify your work
 
