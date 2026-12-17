@@ -1,3 +1,7 @@
+# UDP组件-工具方法
+
+> 使用GoFrame框架中的gudp模块进行UDP通信的常用工具方法，包括如何通过NewNetConn创建UDP连接，使用Send和SendRecv方法进行数据传输，以及使用*Pkg方法简化数据包协议传输。
+
 `gudp` 模块也提供了一些常用的工具方法。
 
 **使用方式**：

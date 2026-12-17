@@ -12,9 +12,9 @@ import (
 	reflect "reflect"
 	sync "sync"
 
-	pbentity "practices/user-grpc-service/api/pbentity"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	pbentity "practices/user-grpc-service/api/pbentity"
 )
 
 const (

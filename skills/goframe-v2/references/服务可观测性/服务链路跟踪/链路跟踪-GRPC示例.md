@@ -1,3 +1,9 @@
+# 链路跟踪-GRPC示例
+
+> 使用GoFrame框架开发一个简单的GRPC服务端和客户端，并为GRPC微服务增加链路跟踪特性。示例代码说明了如何初始化Jaeger，用Redis适配器实现缓存，以及在客户端与服务端间进行链路信息传递。
+
+> **说明**：本文代码引用的 `github.com/gogf/gf/example/...` 包来自已迁移的旧示例模块，照抄无法编译。请替换为当前项目模块下的对应包（如 `<module>/api/...`、`<module>/internal/controller/...`）；可运行的完整代码见 `examples/` 目录。
+
 在本章节中，我们将之前介绍 `HTTP Client&Server` 的示例修改为 `GRPC` 微服务，并演示如何使用 `GoFrame` 框架开发一个简单的 `GRPC` 服务端和客户端，并且为 `GRPC` 微服务增加链路跟踪特性。
 
 本章节的示例代码位于： [https://github.com/gogf/gf/tree/master/example/trace/grpc\_with\_db](https://github.com/gogf/gf/tree/master/example/trace/grpc_with_db)

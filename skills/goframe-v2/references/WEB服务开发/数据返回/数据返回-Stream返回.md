@@ -1,3 +1,7 @@
+# 数据返回-Stream返回
+
+> 使用GoFrame框架实现HTTP流式数据返回，适用于框架版本小于v2.4及以上的版本。通过简化的代码实现高效的流式数据传输，适用于需要长连接和持续数据更新的场景，并提供注意事项和相关资料的参考。
+
 我们可以很简单实现`HTTP SSE`流式数据返回。
 
 ## 框架版本 >= `v2.4`
@@ -81,7 +85,7 @@ func main() {
 
 ## 延伸阅读
 
-- [打造高性能实时通信：Go语言SSE实现指南](/articles/go-sse-implementation-guide)
+- [打造高性能实时通信：Go语言SSE实现指南](https://goframe.org/articles/go-sse-implementation-guide)
 
 ## 注意事项
 

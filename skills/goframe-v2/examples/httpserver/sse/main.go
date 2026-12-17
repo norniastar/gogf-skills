@@ -69,16 +69,16 @@ Using SSE enables streaming output for AI models, enhancing user experience.
 func main() {
 	// Create a new HTTP server
 	s := g.Server()
-	
+
 	// Configure routing
 	s.Group("/", func(group *ghttp.RouterGroup) {
 		// Register the SSE endpoint at /ai/chat
 		group.GET("/ai/chat", AiChatHandler)
 	})
-	
+
 	// Set the server port
 	s.SetPort(8000)
-	
+
 	// Start the server
 	s.Run()
 }

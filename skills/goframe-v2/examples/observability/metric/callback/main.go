@@ -89,8 +89,8 @@ func main() {
 
 	// Demonstrate manual metric updates
 	// This is required for non-callback metrics
-	counter.Inc(ctx)         // Increment by 1
-	counter.Add(ctx, 10)     // Add specific value
+	counter.Inc(ctx)     // Increment by 1
+	counter.Add(ctx, 10) // Add specific value
 
 	// Start HTTP server to expose metrics
 	// The callback metric will be automatically updated

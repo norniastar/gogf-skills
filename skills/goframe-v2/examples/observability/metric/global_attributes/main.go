@@ -79,7 +79,7 @@ func main() {
 	}, gmetric.SetGlobalAttributesOption{
 		Instrument:        instrument,        // Only apply to metrics from this instrument
 		InstrumentVersion: instrumentVersion, // Only apply to this version
-		InstrumentPattern: "",               // Empty pattern means apply to all metrics
+		InstrumentPattern: "",                // Empty pattern means apply to all metrics
 	})
 
 	// Register callback for observable metrics
@@ -109,8 +109,8 @@ func main() {
 
 	// Demonstrate Counter usage
 	// Global attributes will be automatically added to these operations
-	counter.Inc(ctx)         // Increment by 1
-	counter.Add(ctx, 10)     // Add specific value
+	counter.Inc(ctx)     // Increment by 1
+	counter.Add(ctx, 10) // Add specific value
 
 	// Start HTTP server to expose metrics
 	// Metrics will show both global and local attributes

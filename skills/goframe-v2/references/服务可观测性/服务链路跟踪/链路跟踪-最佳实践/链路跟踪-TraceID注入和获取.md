@@ -1,3 +1,7 @@
+# 链路跟踪-TraceID注入和获取
+
+> 全面介绍`GoFrame`框架中`TraceID`的注入和获取机制，`TraceID`作为服务间请求关联的唯一标识通过`Context`传递。详细讲解客户端和服务端的`TraceID`注入机制：客户端自动注入`OpenTelemetry`规范的32字节`TraceID`，服务端自动承接或创建。介绍三种获取`TraceID`的方式：使用`gctx.New/WithCtx`自动生成、`gtrace.WithTraceID`自定义、以及从`Response Header`读取。提供完整代码示例展示HTTP响应头中的`Trace-Id`和客户端`TraceID`注入。
+
 ## 一、基本介绍
 
 在链路跟踪中，`TraceID`作为在各个服务间传递的唯一标识，用于串联服务间请求关联关系，是非常重要的一项数据。`TraceID`是通过`Context`参数传递的，如果使用框架的`glog`日志组件，那么在日志打印中将会自动读取`TraceID`记录到日志内容中。因此也建议大家使用框架的`glog`日志组件来打印日志，便于完美地支持链路跟踪特性。
@@ -7,9 +11,11 @@
 ### 1、客户端
 
 如果使用 `GoFrame` 框架的 `Client`，那么所有的请求将会自带 `TraceID` 的注入。 `GoFrame` 的 `TraceID` 使用的是 `OpenTelemetry` 规范，是由十六进制字符组成的的 `32` 字节字符串。
-:::tip
-强烈建议大家统一使用 `gclient` 组件，不仅功能全面而且自带链路跟踪能力。
-:::
+
+> **提示**
+>
+> 强烈建议大家统一使用 `gclient` 组件，不仅功能全面而且自带链路跟踪能力。
+
 ### 2、服务端
 
 如果使用 `GoFrame` 框架的 `Server`，如果请求带有 `TraceID`，那么将会自动承接到 `Context` 中；否则，将会自动注入标准的 `TraceID`，并传递给后续逻辑。

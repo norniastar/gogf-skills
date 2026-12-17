@@ -1,3 +1,7 @@
+# ORM结果处理-结果类型
+
+> GoFrame框架中ORM结果处理的几种结果类型，包括Value、Record和Result的数据结构定义。通过示例详细讲解了如何将数据表记录转换为struct对象，以及Result/Record类型在特定字段检索场景下的应用。
+
 ## 一、数据结构
 
 查询结果的数据结构如下：
@@ -100,9 +104,11 @@ nick_name  Nick_Name      match
 NickName   Nick_Name      match
 Nick-Name  Nick_Name      match
 ```
-:::tip
-由于数据库结果集转 `struct` 的底层是依靠 `gconv.Struct` 方法实现的，因此如果想要实现 **自定义的属性转换**，以及更详细的映射规则说明，请参考 [类型转换-Struct转换](../../类型转换/类型转换-Struct转换.md) 章节。
-:::
+
+> **提示**
+>
+> 由于数据库结果集转 `struct` 的底层是依靠 `gconv.Struct` 方法实现的，因此如果想要实现 **自定义的属性转换**，以及更详细的映射规则说明，请参考 [类型转换-Struct转换](../../类型转换/类型转换-Struct转换.md) 章节。
+
 ## 三、 `Result` 数据集合
 
 `Result/Record` 数据类型根据数据结果集操作的需要，往往需要根据记录中 **特定的字段** 作为键名进行数据检索，因此它包含多个用于转换 `Map/List` 的方法，同时也包含了常用数据结构 `JSON/XML` 的转换方法。

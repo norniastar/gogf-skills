@@ -25,9 +25,37 @@ up:
 	git commit -m "$$COMMIT_MSG" && \
 	git push origin $$(git branch --show-current)
 
-## Generate skill content by running main.go
+# Upstream sources used to generate the skill. Override to reuse local checkouts:
+#   make skills GF_DOCS_PATH=../gf-site/docs GF_EXAMPLES_PATH=../examples
+UPSTREAM_DIR     ?= .upstream
+GF_DOCS_PATH     ?= $(UPSTREAM_DIR)/gf-site/docs
+GF_EXAMPLES_PATH ?= $(UPSTREAM_DIR)/examples
+
+## Clone or update gogf/gf-site (docs only) and gogf/examples into UPSTREAM_DIR
+.PHONY: sources
+sources:
+	@mkdir -p $(UPSTREAM_DIR)
+	@if [ -d $(UPSTREAM_DIR)/gf-site/.git ]; then \
+		git -C $(UPSTREAM_DIR)/gf-site pull --ff-only; \
+	else \
+		git clone --depth 1 --filter=blob:none --sparse https://github.com/gogf/gf-site $(UPSTREAM_DIR)/gf-site && \
+		git -C $(UPSTREAM_DIR)/gf-site sparse-checkout set docs/docs docs/quick; \
+	fi
+	@if [ -d $(UPSTREAM_DIR)/examples/.git ]; then \
+		git -C $(UPSTREAM_DIR)/examples pull --ff-only; \
+	else \
+		git clone --depth 1 https://github.com/gogf/examples $(UPSTREAM_DIR)/examples; \
+	fi
+
+## Regenerate skills/goframe-v2 from the upstream sources, then run the checks
 .PHONY: skills
 skills:
-	@echo "Generating skill content..."
-	@go run main.go
-	@echo "Skill content generated successfully!"
+	@go run . -docs $(GF_DOCS_PATH) -examples $(GF_EXAMPLES_PATH)
+	@$(MAKE) --no-print-directory test
+
+## Check generator code, SKILL.md front matter, template sync and all relative links
+.PHONY: test
+test:
+	@test -z "$$(gofmt -l main.go skills_test.go internal references examples/examples.go)" || { gofmt -l main.go skills_test.go internal references examples/examples.go; echo "run gofmt -w on the files above"; exit 1; }
+	@go vet ./...
+	@go test ./...

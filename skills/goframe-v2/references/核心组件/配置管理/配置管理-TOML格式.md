@@ -1,3 +1,7 @@
+# 配置管理-TOML格式
+
+> TOML格式在GoFrame框架中的使用，包括其与其他文件格式的比较、基础语法、数值与BOOL值处理、日期时间、数组、表格、表格数组等内容，帮助用户更好地理解和应用TOML配置管理。
+
 ## 基本介绍
 
 `Toml` 是一种易读、 `mini` 语言，由 `github` 前CEO `Tom` 创建。 `Tom's Obvious, Minimal Language`。

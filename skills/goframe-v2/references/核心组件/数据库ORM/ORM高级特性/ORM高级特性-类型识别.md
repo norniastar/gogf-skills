@@ -1,3 +1,7 @@
+# ORM高级特性-类型识别
+
+> 在使用GoFrame框架进行ORM查询时的高级特性——类型识别。通过GoFrame框架，查询结果中的字段值会自动识别并映射为对应的Go语言变量类型，例如int类型或string类型。这一功能对于将查询结果编码并通过JSON等方式直接返回给客户端非常实用，并有助于提升开发效率。
+
 使用 `GoFrame ORM` 查询数据时，由于字段值是一个泛型对象，返回的数据类型将会被自动识别映射到 `Go` 变量类型，作为泛型的具体值。
 
 例如：
@@ -7,9 +11,11 @@
 - ……
 
 以下以 `mysql` 类型为例，介绍数据库类型与 `Go` 变量类型的自动识别映射关系:
-:::tip
-版本可能随时迭代更新，具体可查看源码 [https://github.com/gogf/gf/blob/master/database/gdb/gdb\_core\_structure.go](https://github.com/gogf/gf/blob/master/database/gdb/gdb_core_structure.go)
-:::
+
+> **提示**
+>
+> 版本可能随时迭代更新，具体可查看源码 [https://github.com/gogf/gf/blob/master/database/gdb/gdb\_core\_structure.go](https://github.com/gogf/gf/blob/master/database/gdb/gdb_core_structure.go)
+
 | 数据库类型 | Go变量类型 |
 | --- | --- |
 | `*char` | `string` |

@@ -1,3 +1,7 @@
+# ORM链式操作-字段获取
+
+> 使用GoFrame框架中的ORM链式操作来获取数据库表字段的技巧，包括使用GetFieldsStr和GetFieldsExStr方法获取指定表的字段及排除字段的用法，支持字段前缀自定义，提升开发效率和代码可读性。
+
 ## `GetFieldsStr/GetFieldsExStr` 字段获取
 
 1. `GetFieldsStr` 用于获取指定表的字段，并可给定字段前缀，字段之间使用" `,`"符号连接成字符串返回；

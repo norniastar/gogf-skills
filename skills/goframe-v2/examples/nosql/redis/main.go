@@ -18,7 +18,7 @@ import (
 func main() {
 	// Get the initialization context
 	ctx := gctx.GetInitCtx()
-	
+
 	// Initialize Redis client with error handling
 	redisClient, err := NewRedisClient()
 	if err != nil {
@@ -45,7 +45,7 @@ func NewRedisClient() (*redis.Client, error) {
 		ctx    = gctx.GetInitCtx()
 		config *RedisConfig
 	)
-	
+
 	// Load Redis configuration from config.yaml
 	err = g.Cfg().MustGet(ctx, "redis").Scan(&config)
 	if err != nil {
@@ -61,7 +61,7 @@ func NewRedisClient() (*redis.Client, error) {
 		Addr:     config.Address,
 		Password: config.Password,
 	})
-	
+
 	// Test the connection by sending a PING command
 	err = redisClient.Ping(ctx).Err()
 	return redisClient, err

@@ -25,8 +25,8 @@ import (
 // Sub command definition for the sub-process
 var (
 	Sub = &gcmd.Command{
-		Name:  "sub",                 // Command name
-		Brief: "sub process",         // Brief description
+		Name:  "sub",         // Command name
+		Brief: "sub process", // Brief description
 		Func: func(ctx context.Context, parser *gcmd.Parser) (err error) {
 			// Log sub-process execution with propagated trace context
 			g.Log().Debug(ctx, `this is sub process`)

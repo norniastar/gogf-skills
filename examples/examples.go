@@ -1,160 +1,216 @@
+// Package examples copies the runnable projects of gogf/examples into the
+// skill's examples/ folder and renders their index.
 package examples
 
 import (
-	`fmt`
+	"fmt"
+	"go/format"
+	"io"
+	"io/fs"
+	"os"
+	"path"
+	"path/filepath"
+	"sort"
+	"strings"
 
-	`github.com/gogf/gf/v2/container/garray`
-	`github.com/gogf/gf/v2/encoding/gyaml`
-	`github.com/gogf/gf/v2/os/gfile`
-	`github.com/gogf/gf/v2/text/gregex`
-	`github.com/gogf/gf/v2/text/gstr`
-	`github.com/gogf/gf/v2/util/gconv`
+	"github.com/gogf/gf/v2/util/gconv"
+
+	"gogf-skills/internal/markdown"
 )
-
-// Example represents a skill reference example with its paths and description.
-type Example struct {
-	// The new absolute path where the example will be saved in the skill directory.
-	NewAbsPath string
-	// The original absolute path of the example in the gf examples directory.
-	OldAbsPath string
-	// The relative path of the example from the gf examples directory, used for linking in markdown.
-	RelativePath string
-	// A brief description of the example, extracted from the front matter of the markdown file.
-	Description string
-}
-
-// Manager handles the generation and management of skill references.
-type Manager struct {
-	// The absolute path to the gf examples directory.
-	gfExamplesPath string
-	// The name of the skill for which the examples are being managed.
-	skillName string
-	// The absolute path to the skills directory where the skill's examples will be saved.
-	skillsDirPath string
-	// The absolute path to the examples directory within the skill's directory where the examples will be saved.
-	examplesInSkillPath string
-}
 
 const (
-	notSkillReference      = `notSkillReference`
-	minLengthOfMainContent = 200
-	frontMatterPattern     = `^---\n([\s\S]+?)\n---`
+	// notSkillReference in a README's front matter excludes the example.
+	notSkillReference = "notSkillReference"
+	// summaryRunes caps the per-entry description in the index.
+	summaryRunes = 110
 )
 
-// New creates a new Manager instance for handling skill references.
-func New(gfExamplesPath, skillName, skillsDirPath string) *Manager {
+// skippedFiles are not copied: checksums carry no knowledge and only cost the
+// agent context when it searches an example.
+var skippedFiles = map[string]bool{"go.sum": true}
+
+// Example is one example project shipped with the skill.
+type Example struct {
+	SrcDir       string // Absolute source directory.
+	RelativePath string // Slash-separated directory inside examples/.
+	Description  string // Front matter description of README.ZH.MD.
+}
+
+// Manager collects and saves examples.
+type Manager struct {
+	srcPath string // gogf/examples checkout.
+	dstPath string // Output folder: <skill>/examples.
+}
+
+// New creates a Manager reading from examplesPath and writing into skillPath.
+func New(examplesPath, skillPath string) *Manager {
 	return &Manager{
-		gfExamplesPath:      gfExamplesPath,
-		skillName:           skillName,
-		skillsDirPath:       skillsDirPath,
-		examplesInSkillPath: gfile.Join(skillsDirPath, skillName, "examples"),
+		srcPath: filepath.Clean(examplesPath),
+		dstPath: filepath.Join(skillPath, "examples"),
 	}
 }
 
-func (m *Manager) SaveExamples(examples *garray.TArray[Example]) {
-	// Clear existing references directory.
-	err := gfile.RemoveAll(m.examplesInSkillPath)
-	if err != nil {
-		panic(err)
-	}
-	// Save each reference to its new path.
-	for _, example := range examples.Slice() {
-		if gfile.Exists(example.NewAbsPath) {
-			continue
-		}
-		err = gfile.CopyDir(example.OldAbsPath, example.NewAbsPath)
+// Collect returns every directory that has a Chinese README (README.ZH.MD)
+// next to Go code or a go.mod, sorted by path.
+func (m *Manager) Collect() ([]Example, error) {
+	var list []Example
+	err := filepath.WalkDir(m.srcPath, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
-			panic(err)
+			return err
 		}
-	}
-}
-
-func (m *Manager) GenExampleTableContent(examples *garray.TArray[Example]) string {
-	tableContent := "| 示例代码 | 示例介绍 |\n| --- | --- |\n"
-	for _, ref := range examples.Slice() {
-		referenceName := gstr.TrimLeftStr(ref.RelativePath, "examples/")
-		referencePath := gstr.Replace(ref.RelativePath, " ", "%20")
-		tableContent += fmt.Sprintf(
-			"| [%s](%s) | %s |\n",
-			referenceName, referencePath, ref.Description,
-		)
-	}
-	return tableContent
-}
-
-func (m *Manager) GenExamples() *garray.TArray[Example] {
-	examples := garray.NewTArray[Example]()
-	files, err := gfile.ScanDirFile(m.gfExamplesPath, "*", true)
-	if err != nil {
-		panic(err)
-	}
-	for _, file := range files {
-		extName := gfile.ExtName(file)
-		if !gstr.InArray([]string{"md", "MD"}, extName) {
-			continue
+		if d.IsDir() {
+			if p != m.srcPath && strings.HasPrefix(d.Name(), ".") {
+				return filepath.SkipDir
+			}
+			return nil
 		}
-		// Only include files with "ZH" in the filename.
-		if !gstr.Contains(gfile.Basename(file), "ZH") {
-			continue
+		if !strings.EqualFold(filepath.Ext(p), ".md") || !strings.Contains(d.Name(), "ZH") {
+			return nil
 		}
-
-		if !m.isDirectExampleDirPath(gfile.Dir(file)) {
-			continue
+		dir := filepath.Dir(p)
+		ok, err := isExampleDir(dir)
+		if err != nil || !ok {
+			return err
 		}
-
-		var (
-			relativePath     = gfile.Dir(gstr.Replace(file, m.gfExamplesPath, ""))
-			newSourceDirPath = gfile.Join(m.examplesInSkillPath, relativePath)
-			readMeContent    = gfile.GetContents(file)
-			frontMatter      = m.getFrontMatter(readMeContent)
-		)
-		// Skip if marked as notSkillReference in front matter.
-		if gconv.Bool(frontMatter[notSkillReference]) {
-			continue
+		content, err := os.ReadFile(p)
+		if err != nil {
+			return err
 		}
-		examples.Append(Example{
-			NewAbsPath:   newSourceDirPath,
-			OldAbsPath:   gfile.Dir(file),
-			RelativePath: relativePath,
-			Description:  gconv.String(frontMatter["description"]),
+		fm, err := markdown.FrontMatter(string(content))
+		if err != nil {
+			return fmt.Errorf("%s: %w", p, err)
+		}
+		if gconv.Bool(fm[notSkillReference]) {
+			return nil
+		}
+		rel, err := filepath.Rel(m.srcPath, dir)
+		if err != nil {
+			return err
+		}
+		list = append(list, Example{
+			SrcDir:       dir,
+			RelativePath: filepath.ToSlash(rel),
+			Description:  markdown.FrontMatterString(fm, "description"),
 		})
+		return nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("scan %s: %w", m.srcPath, err)
 	}
-	return examples
+	sort.Slice(list, func(i, j int) bool { return list[i].RelativePath < list[j].RelativePath })
+	return list, nil
 }
 
-func (m *Manager) isDirectExampleDirPath(dirPath string) bool {
+// Dirs returns the RelativePath of every example.
+func Dirs(list []Example) []string {
+	dirs := make([]string, 0, len(list))
+	for _, e := range list {
+		dirs = append(dirs, e.RelativePath)
+	}
+	return dirs
+}
+
+// Save replaces the examples folder with copies of list.
+func (m *Manager) Save(list []Example) error {
+	if err := os.RemoveAll(m.dstPath); err != nil {
+		return err
+	}
+	for _, e := range list {
+		if err := copyDir(e.SrcDir, filepath.Join(m.dstPath, filepath.FromSlash(e.RelativePath))); err != nil {
+			return fmt.Errorf("copy %s: %w", e.RelativePath, err)
+		}
+	}
+	return nil
+}
+
+// IndexContent renders examples/README.MD, grouped by top-level folder.
+func (m *Manager) IndexContent(list []Example) string {
 	var (
-		hasGoFile bool
-		hasGoMod  bool
+		b    strings.Builder
+		last string
 	)
-	files, err := gfile.ScanDirFile(dirPath, "*", false)
-	if err != nil {
-		panic(err)
-	}
-	for _, file := range files {
-		if gfile.ExtName(file) == "go" {
-			hasGoFile = true
+	b.WriteString("# GoFrame 示例索引\n\n")
+	b.WriteString("每个目录是一个完整、可运行的项目（含 README、配置与代码）。完整工程结构优先参考 `practices/`；集成某个中间件时打开对应目录即可。示例不附带 `go.sum`，要在本地运行时先执行 `go mod tidy`。\n")
+	for _, e := range list {
+		group, _, _ := strings.Cut(e.RelativePath, "/")
+		if group != last {
+			fmt.Fprintf(&b, "\n## %s\n\n", group)
+			last = group
 		}
-		if gfile.Basename(file) == "go.mod" {
-			hasGoMod = true
-		}
+		fmt.Fprintf(&b, "- [%s](%s)：%s\n", e.RelativePath, markdown.EscapePath(e.RelativePath), markdown.Summary(e.Description, summaryRunes))
 	}
-	return hasGoFile || hasGoMod
+	return b.String()
 }
 
-// getFrontMatter extracts the front matter from the markdown file content.
-func (m *Manager) getFrontMatter(content string) map[string]any {
-	content = gstr.TrimLeft(content)
-	match, err := gregex.MatchString(frontMatterPattern, content)
+func isExampleDir(dir string) (bool, error) {
+	entries, err := os.ReadDir(dir)
 	if err != nil {
-		panic(err)
+		return false, err
 	}
-	if len(match) < 2 {
-		return map[string]any{}
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+		if entry.Name() == "go.mod" || path.Ext(entry.Name()) == ".go" {
+			return true, nil
+		}
 	}
-	result, err := gyaml.Decode([]byte(match[1]))
+	return false, nil
+}
+
+func copyDir(src, dst string) error {
+	return filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(src, p)
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(dst, rel)
+		if d.IsDir() {
+			return os.MkdirAll(target, 0o755)
+		}
+		if skippedFiles[d.Name()] || !d.Type().IsRegular() {
+			return nil
+		}
+		info, err := d.Info()
+		if err != nil {
+			return err
+		}
+		if filepath.Ext(p) == ".go" {
+			return copyGoFile(p, target, info.Mode().Perm())
+		}
+		return copyFile(p, target, info.Mode().Perm())
+	})
+}
+
+// copyGoFile writes src gofmt-formatted, so examples match the formatting the
+// skill asks the agent to keep. Files that do not parse are copied unchanged.
+func copyGoFile(src, dst string, perm fs.FileMode) error {
+	content, err := os.ReadFile(src)
 	if err != nil {
-		panic(err)
+		return err
 	}
-	return result
+	if formatted, err := format.Source(content); err == nil {
+		content = formatted
+	}
+	return os.WriteFile(dst, content, perm)
+}
+
+func copyFile(src, dst string, perm fs.FileMode) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	out, err := os.OpenFile(dst, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, perm)
+	if err != nil {
+		return err
+	}
+	if _, err = io.Copy(out, in); err != nil {
+		out.Close()
+		return err
+	}
+	return out.Close()
 }

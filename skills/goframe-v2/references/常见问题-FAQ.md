@@ -1,3 +1,7 @@
+# 常见问题(FAQ)
+
+> 使用GoFrame框架和Golang进行开发时的常见问题解答，包括如何处理程序异常、新goroutine的创建方案、屏蔽json输出字段、解决兼容性问题、配置环境及glog错误修复，通过这些信息帮助开发者优化调试应用程序。
+
 寄语：
 
 - 请使用页面右上角的搜索功能，全文快速检索常见问题。
@@ -148,7 +152,7 @@ func main() {
 
 - 命令行结构化管理参数： [命令管理-结构化参数](核心组件/命令管理/命令管理-结构化参数.md)
 - 框架常用标签标签集中管理到了 `gtag` 组件下： [https://github.com/gogf/gf/blob/master/util/gtag/gtag.go](https://github.com/gogf/gf/blob/master/util/gtag/gtag.go)
-- 在接口文档章节，由于采用了标签形式生成 `OpenAPI` 文档，因此标签比较多，具体请参考章节： [接口文档](WEB服务开发/接口文档/接口文档.md)
+- 在接口文档章节，由于采用了标签形式生成 `OpenAPI` 文档，因此标签比较多，具体请参考章节： [接口文档](https://goframe.org/docs/web/api-document)
 
 ### 5、 `HTTP Server` 出现 `context cancel` 报错
 
@@ -160,7 +164,7 @@ func main() {
 
 这是符合标准库设计的行为，客户端终止请求后，服务端也没有继续执行下去的必要。
 
-[服务端频繁出现contextcancel错误](../docs/WEB服务开发/常见问题.md)
+[服务端频繁出现contextcancel错误](https://goframe.org/docs/web/faq)
 
 ## 五、环境相关
 
@@ -181,7 +185,7 @@ export GOPROXY=https://goproxy.cn
 
 具体请看：
 
-- [Go Module](其他资料/准备开发环境/Go%20Module.md)
+- [Go Module](https://goframe.org/docs/install-go/go-module)
 - [https://goproxy.cn](https://goproxy.cn)
 
 ### 2、 `Linux` 下安装 `gf` 提示命令不存在 `command not found`

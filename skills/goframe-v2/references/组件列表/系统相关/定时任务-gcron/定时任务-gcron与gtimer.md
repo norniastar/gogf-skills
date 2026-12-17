@@ -1,3 +1,7 @@
+# 定时任务-gcron与gtimer
+
+> GoFrame框架中定时任务模块gcron与定时器模块gtimer的区别。gtimer是高性能模块，适用于各种定时任务场景，包括TCP通信和游戏开发。gcron支持crontab语法，基于gtimer实现，为用户提供了便捷的定时任务管理方式。
+
 ## `gcron` 与 `gtimer` 区别
 
 [定时任务-gcron](定时任务-gcron.md) 与 [定时器-gtimer](../定时器-gtimer/定时器-gtimer.md) 区别:

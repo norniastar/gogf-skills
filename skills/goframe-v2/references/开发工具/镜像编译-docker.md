@@ -1,6 +1,11 @@
-:::tip
-从 `v2.5` 版本开始，为提高命令解耦性，`gf docker` 命令默认不再执行二进制编译。推荐使用 `Makefile` 构建脚本组合 `gf build`、`gf gen enums`、`gf docker` 等命令（工程项目中提供了 `make build`、`make enums`、`make docker` 命令），这种方式更灵活且易于维护。
-:::
+# 镜像编译-docker
+
+> GoFrame提供的gf docker命令用于将Go项目编译并打包成Docker镜像。该命令支持自动执行二进制编译、镜像构建和推送等操作，支持通过命令行参数或配置文件管理构建选项。从v2.5版本起，推荐使用Makefile脚本组合gf build、gf gen enums、gf docker等命令，提供更灵活的镜像构建方案。
+
+> **提示**
+>
+> 从 `v2.5` 版本开始，为提高命令解耦性，`gf docker` 命令默认不再执行二进制编译。推荐使用 `Makefile` 构建脚本组合 `gf build`、`gf gen enums`、`gf docker` 等命令（工程项目中提供了 `make build`、`make enums`、`make docker` 命令），这种方式更灵活且易于维护。
+
 ## 使用方式
 
 ```text

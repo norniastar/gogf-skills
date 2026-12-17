@@ -45,11 +45,11 @@ func main() {
 	// Initialize OpenTelemetry provider with Prometheus exporter
 	// This sets up automatic collection of HTTP client metrics
 	provider := otelmetric.MustProvider(
-		otelmetric.WithReader(exporter),           // Configure the metrics reader
-		otelmetric.WithBuiltInMetrics(),           // Enable built-in metrics collection
+		otelmetric.WithReader(exporter), // Configure the metrics reader
+		otelmetric.WithBuiltInMetrics(), // Enable built-in metrics collection
 	)
-	provider.SetAsGlobal()                         // Set as the global metrics provider
-	defer provider.Shutdown(ctx)                   // Ensure clean shutdown of the provider
+	provider.SetAsGlobal()       // Set as the global metrics provider
+	defer provider.Shutdown(ctx) // Ensure clean shutdown of the provider
 
 	// Perform a sample HTTP request to demonstrate metric collection
 	// The following metrics will be automatically collected:
@@ -58,7 +58,7 @@ func main() {
 	// - Status code
 	// - Connection reuse
 	url := `https://goframe.org`
-	content := g.Client().GetContent(ctx, url)     // Make HTTP GET request
+	content := g.Client().GetContent(ctx, url) // Make HTTP GET request
 	g.Log().Infof(ctx, `content length from "%s": %d`, url, len(content))
 
 	// Start HTTP server to expose collected metrics

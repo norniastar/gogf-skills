@@ -35,10 +35,10 @@ func init() {
 		ctx = gctx.GetInitCtx()
 		// Configure Consul client settings
 		consulConfig = api.Config{
-			Address:    "127.0.0.1:8500",    // Consul server address
-			Scheme:     "http",              // Connection scheme (http/https)
-			Datacenter: "dc1",               // Datacenter name
-			Transport:  cleanhttp.DefaultPooledTransport(), // HTTP transport with connection pooling
+			Address:    "127.0.0.1:8500",                       // Consul server address
+			Scheme:     "http",                                 // Connection scheme (http/https)
+			Datacenter: "dc1",                                  // Datacenter name
+			Transport:  cleanhttp.DefaultPooledTransport(),     // HTTP transport with connection pooling
 			Token:      "3f8aeba2-f1f7-42d0-b912-fcb041d4546d", // ACL token for authentication
 		}
 		// Path in Consul's Key-Value store where configurations are stored

@@ -5,8 +5,8 @@ package v1
 
 import (
 	fmt "fmt"
-	entity "practices/injection/app/user/api/entity"
 	math "math"
+	entity "practices/injection/app/user/api/entity"
 
 	proto "github.com/golang/protobuf/proto"
 )

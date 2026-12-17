@@ -31,7 +31,7 @@ var (
 	// Counter is a cumulative metric that can only increase or be reset to zero
 	metricCounter = promauto.NewCounter(
 		prometheus.CounterOpts{
-			Name: "demo_counter", // Metric name in Prometheus format
+			Name: "demo_counter",    // Metric name in Prometheus format
 			Help: "A demo counter.", // Description of the metric
 		},
 	)
@@ -40,7 +40,7 @@ var (
 	// Gauge is a metric that can arbitrarily go up and down
 	metricGauge = promauto.NewGauge(
 		prometheus.GaugeOpts{
-			Name: "demo_gauge", // Metric name in Prometheus format
+			Name: "demo_gauge",    // Metric name in Prometheus format
 			Help: "A demo gauge.", // Description of the metric
 		},
 	)
@@ -68,8 +68,8 @@ func main() {
 	// 1. Increment the counter by 1
 	// 2. Set the gauge to a random value between 1 and 100
 	s.BindHandler("/", func(r *ghttp.Request) {
-		metricCounter.Add(1)                         // Increment counter
-		metricGauge.Set(float64(grand.N(1, 100)))   // Set random gauge value
+		metricCounter.Add(1)                      // Increment counter
+		metricGauge.Set(float64(grand.N(1, 100))) // Set random gauge value
 		r.Response.Write("fake ok")
 	})
 

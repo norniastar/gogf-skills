@@ -20,7 +20,7 @@ import (
 // It uses path and method tags for routing configuration and validation tags for input validation.
 type HelloReq struct {
 	g.Meta `path:"/hello" method:"get" sort:"1"` // API endpoint configuration
-	Name   string `v:"required" dc:"Your name"`    // Required parameter with description
+	Name   string                                `v:"required" dc:"Your name"` // Required parameter with description
 }
 
 // HelloRes defines the response structure for the hello endpoint.

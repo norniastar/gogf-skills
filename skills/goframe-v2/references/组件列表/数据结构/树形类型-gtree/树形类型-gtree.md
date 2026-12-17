@@ -1,3 +1,7 @@
+# 树形类型-gtree
+
+> 该文档介绍了GoFrame框架提供的树形容器组件，包括RedBlackTree、AVLTree和BTree等数据结构。树形容器支持并发安全和有序遍历，适合处理大数据量的存储需求。通过GoFrame框架，开发者可以高效地实现关联数组、排序键值对和大数据量内存CRUD等场景。
+
 ## 基本介绍
 
 支持并发安全开关特性的树形容器，树形数据结构的特点是支持有序遍历、内存占用低、复杂度稳定、适合大数据量存储。该模块包含多个数据结构的树形容器： `RedBlackTree`、 `AVLTree` 和 `BTree`。
@@ -49,9 +53,9 @@ func ComparatorUint8(a, b interface{}) int
 
 ## 泛型支持
 
-:::tip
-版本要求：`v2.10.0`
-:::
+> **提示**
+>
+> 版本要求：`v2.10.0`
 
 从 `v2.10.0` 版本开始，`gtree` 提供了泛型版本的树形容器，包括 `RedBlackKVTree[K, V]`、`AVLKVTree[K, V]` 和 `BKVTree[K, V]`，提供类型安全的键值对操作。
 
@@ -95,9 +99,9 @@ value, _ := tree.Get(1) // value 直接是 string 类型，编译时检查
 
 ### NilChecker 支持
 
-:::tip
-`NilChecker` 是一个可选参数，并非必须提供。它主要用于解决`typed nil`问题，并提供更好的`nil`判断性能。在默认情况下，组件使用**反射**来判断数据是否为`nil`。
-:::
+> **提示**
+>
+> `NilChecker` 是一个可选参数，并非必须提供。它主要用于解决`typed nil`问题，并提供更好的`nil`判断性能。在默认情况下，组件使用**反射**来判断数据是否为`nil`。
 
 对于指针、接口等类型，可以使用 `WithChecker` 方法自定义`nil`检查逻辑：
 

@@ -30,8 +30,8 @@ import (
 func init() {
 	var (
 		ctx     = gctx.GetInitCtx()
-		appId   = "SampleApp"     // Application identifier
-		cluster = "default"       // Configuration cluster name
+		appId   = "SampleApp"             // Application identifier
+		cluster = "default"               // Configuration cluster name
 		ip      = "http://localhost:8080" // Apollo server address
 	)
 

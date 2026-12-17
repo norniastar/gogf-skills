@@ -1,3 +1,7 @@
+# Session-RegenerateId
+
+> GoFrame框架中的Session ID重新生成功能，通过RegenerateId和MustRegenerateId方法防止会话固定攻击，提高Web应用的安全性。详细介绍了会话固定攻击的原理、危害以及防范方法，并提供了完整的代码示例和安全建议。
+
 ## 会话固定攻击简介
 
 会话固定攻击（`Session Fixation Attacks`）是一种常见的Web应用安全漏洞，攻击者通过设置用户的会话标识符（`Session ID`）来控制用户的会话。这种攻击的基本流程如下：

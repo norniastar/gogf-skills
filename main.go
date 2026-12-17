@@ -1,105 +1,91 @@
+// Command main regenerates skills/<name> from a gf-site checkout (docs) and a
+// gogf/examples checkout (examples):
+//
+//	go run . -docs ../gf-site/docs -examples ../examples
+//
+// It rewrites SKILL.md from SKILL.tpl.md and replaces the references/ and
+// examples/ folders together with their README.MD indexes.
 package main
 
 import (
-	`fmt`
+	"flag"
+	"fmt"
+	"log"
+	"os"
+	"path/filepath"
+	"strings"
 
-	`main/examples`
-	`main/references`
-
-	`github.com/gogf/gf/v2/container/garray`
-	`github.com/gogf/gf/v2/os/gfile`
-	`github.com/gogf/gf/v2/text/gstr`
+	"gogf-skills/examples"
+	"gogf-skills/references"
 )
 
-const (
-	skillName      = "goframe-v2"
-	gfDocsPath     = `/Users/john/Workspace/github/gogf/gf-site/docs/`
-	gfExamplesPath = `/Users/john/Workspace/github/gogf/examples/`
-	skillsDirPath  = `/Users/john/Workspace/github/gogf/skills/skills`
-	skillTplPath   = `SKILL.tpl.md`
-)
-
-type SkillTplData struct {
-	SkillName       string
-	SkillReferences string
-	SkillExamples   string
-}
-
-var (
-	docFolders = []string{"docs", "quick"}
-)
+// docFolders are the gf-site folders, relative to -docs, that become references.
+var docFolders = []string{"docs", "quick"}
 
 func main() {
-	// Check if the specified paths exist, it is important.
-	if !gfile.Exists(gfDocsPath) {
-		panic(fmt.Sprintf("gf docs path does not exist: %s", gfDocsPath))
-	}
-	if !gfile.Exists(gfExamplesPath) {
-		panic(fmt.Sprintf("gf examples path does not exist: %s", gfExamplesPath))
-	}
-
 	var (
-		refsManager     = references.New(gfDocsPath, skillName, skillsDirPath)
-		examplesManager = examples.New(gfExamplesPath, skillName, skillsDirPath)
+		docsPath     = flag.String("docs", envOr("GF_DOCS_PATH", "../gf-site/docs"), "gf-site docs directory (contains docs/ and quick/); env GF_DOCS_PATH")
+		examplesPath = flag.String("examples", envOr("GF_EXAMPLES_PATH", "../examples"), "gogf/examples checkout; env GF_EXAMPLES_PATH")
+		skillsPath   = flag.String("out", "skills", "skills output directory")
+		skillName    = flag.String("name", "goframe-v2", "skill name, also the output sub-directory")
+		tplPath      = flag.String("tpl", "SKILL.tpl.md", "SKILL.md template")
 	)
-	// Generate references from document folders.
-	var (
-		refsArray            = garray.NewTArray[references.Reference]()
-		examplesArray        = examplesManager.GenExamples()
-		examplesTableContent = examplesManager.GenExampleTableContent(examplesArray)
-	)
-	for _, docFolder := range docFolders {
-		array := refsManager.GenReferences(docFolder)
-		refsArray.Append(array.Slice()...)
-	}
-	// Save references to new paths.
-	refsManager.SaveReferences(refsArray)
-	examplesManager.SaveExamples(examplesArray)
-
-	updateSkillFileContent(SkillTplData{
-		SkillName:       skillName,
-		SkillReferences: refsManager.GenReferencesTableContent(refsArray),
-		SkillExamples:   examplesTableContent,
-	})
-
-	fmt.Println("Done!")
-}
-
-// updateSkillFileContent updates or generates the SKILL.md file for the skill.
-func updateSkillFileContent(data SkillTplData) {
-	var (
-		skillTplContent = gfile.GetContents(skillTplPath)
-		skillFilePath   = gfile.Join(skillsDirPath, skillName, "SKILL.md")
-	)
-	skillContent := gstr.ReplaceByMap(skillTplContent, map[string]string{
-		"{{SKILL_NAME}}": data.SkillName,
-	})
-	err := gfile.PutContents(skillFilePath, skillContent)
-	if err != nil {
-		panic(err)
-	}
-
-	createReferencesIndexFile(data.SkillReferences)
-
-	createExamplesIndexFile(data.SkillExamples)
-}
-
-// createReferencesIndexFile creates or updates the README.md file in the references directory
-// with the generated references table content.
-func createReferencesIndexFile(referencesIndexContent string) {
-	indexFilePath := gfile.Join(skillsDirPath, skillName, "references", "README.MD")
-	err := gfile.PutContents(indexFilePath, referencesIndexContent)
-	if err != nil {
-		panic(err)
+	flag.Parse()
+	if err := run(*docsPath, *examplesPath, filepath.Join(*skillsPath, *skillName), *skillName, *tplPath); err != nil {
+		log.Fatal(err)
 	}
 }
 
-// createExamplesIndexFile creates or updates the README.md file in the examples directory
-// with the generated examples table content.
-func createExamplesIndexFile(examplesIndexContent string) {
-	indexFilePath := gfile.Join(skillsDirPath, skillName, "examples", "README.MD")
-	err := gfile.PutContents(indexFilePath, examplesIndexContent)
-	if err != nil {
-		panic(err)
+func run(docsPath, examplesPath, skillPath, skillName, tplPath string) error {
+	for _, p := range []string{docsPath, examplesPath, tplPath} {
+		if _, err := os.Stat(p); err != nil {
+			return fmt.Errorf("required input missing: %w", err)
+		}
 	}
+	tpl, err := os.ReadFile(tplPath)
+	if err != nil {
+		return err
+	}
+
+	var (
+		refsManager     = references.New(docsPath, skillPath)
+		examplesManager = examples.New(examplesPath, skillPath)
+	)
+	exampleList, err := examplesManager.Collect()
+	if err != nil {
+		return err
+	}
+	refs, err := refsManager.Collect(docFolders...)
+	if err != nil {
+		return err
+	}
+	if err = examplesManager.Save(exampleList); err != nil {
+		return err
+	}
+	if err = refsManager.Save(refs, examples.Dirs(exampleList)); err != nil {
+		return err
+	}
+
+	files := map[string]string{
+		"SKILL.md":                               strings.ReplaceAll(string(tpl), "{{SKILL_NAME}}", skillName),
+		filepath.Join("references", "README.MD"): refsManager.IndexContent(refs),
+		filepath.Join("examples", "README.MD"):   examplesManager.IndexContent(exampleList),
+	}
+	for name, content := range files {
+		if err = os.WriteFile(filepath.Join(skillPath, name), []byte(content), 0o644); err != nil {
+			return err
+		}
+	}
+	fmt.Printf("references: %d, examples: %d\n", len(refs), len(exampleList))
+	for _, link := range refsManager.Unresolved() {
+		fmt.Printf("link target not found, kept as plain text: %s\n", link)
+	}
+	return nil
+}
+
+func envOr(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
 }
