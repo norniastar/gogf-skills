@@ -1,3 +1,7 @@
+# 文件管理-gfile
+
+> gfile组件为GoFrame框架提供丰富的文件和目录操作功能，包括文件内容读取、缓存机制、文件复制与移动、目录扫描及文件权限设置等。支持灵活的路径操作与内容替换，优化文件管理与处理效率，是开发者进行文件操作的优选库。
+
 ## 基本介绍
 
 `gfile` 文件管理组件提供了更加丰富的文件/目录操作能力。
@@ -11,9 +15,11 @@ import "github.com/gogf/gf/v2/os/gfile"
 **接口文档**：
 
 [https://pkg.go.dev/github.com/gogf/gf/v2/os/gfile](https://pkg.go.dev/github.com/gogf/gf/v2/os/gfile)
-:::tip
-以下常用方法列表，文档更新可能滞后于代码新特性，更多的方法及示例请参考代码文档： [https://pkg.go.dev/github.com/gogf/gf/v2/os/gfile](https://pkg.go.dev/github.com/gogf/gf/v2/os/gfile)
-:::
+
+> **提示**
+>
+> 以下常用方法列表，文档更新可能滞后于代码新特性，更多的方法及示例请参考代码文档： [https://pkg.go.dev/github.com/gogf/gf/v2/os/gfile](https://pkg.go.dev/github.com/gogf/gf/v2/os/gfile)
+
 ## 内容管理
 
 ### `GetContents`
@@ -2079,9 +2085,9 @@ func ExampleGlob() {
 
 ### `MatchGlob`
 
-:::tip
-版本要求：`v2.10.0`
-:::
+> **提示**
+>
+> 版本要求：`v2.10.0`
 
 - 说明：`MatchGlob` 方法用于判断给定的文件名是否匹配指定的`shell`模式。它扩展了标准库的 `filepath.Match` 功能，支持 `**`（`globstar`）通配符模式，类似于`bash`的`globstar`和 `gitignore`的模式规则。
 
@@ -2168,11 +2174,11 @@ func ExampleMatchGlob() {
 }
 ```
 
-:::tip
-- `**` 通配符特别适合在构建工具、文件搜索等场景中使用，可以灵活匹配任意深度的目录结构。
-- 该方法与 `.gitignore` 文件的模式规则兼容，便于实现文件过滤功能。
-- 如果只需要标准的通配符匹配（不包含 `**`），可以直接使用标准库的 `filepath.Match`，性能更优。
-:::
+> **提示**
+>
+> - `**` 通配符特别适合在构建工具、文件搜索等场景中使用，可以灵活匹配任意深度的目录结构。
+> - 该方法与 `.gitignore` 文件的模式规则兼容，便于实现文件过滤功能。
+> - 如果只需要标准的通配符匹配（不包含 `**`），可以直接使用标准库的 `filepath.Match`，性能更优。
 
 ### `Exists`
 

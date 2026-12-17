@@ -1,3 +1,7 @@
+# 并发安全环-gring
+
+> GoFrame框架中的并发安全环gring的基本功能和使用场景，包括环形队列、循环双向链表等特性。gring在底层开发中用于并发锁控制、缓冲区控制等场景，支持固定大小的环形结构，当数据超过容量时新值将覆盖旧值。
+
 ## 基本介绍
 
 支持并发安全开关的环结构，循环双向链表。
@@ -16,15 +20,15 @@ import "github.com/gogf/gf/v2/container/gring"
 
 [https://pkg.go.dev/github.com/gogf/gf/v2/container/gring](https://pkg.go.dev/github.com/gogf/gf/v2/container/gring)
 
-:::tip
-`gring` 支持链式操作。
-:::
+> **提示**
+>
+> `gring` 支持链式操作。
 
 ## 泛型支持
 
-:::tip
-版本要求：`v2.10.0`
-:::
+> **提示**
+>
+> 版本要求：`v2.10.0`
 
 从 `v2.10.0` 版本开始，`gring` 提供了泛型类型 `TRing[T]`，提供类型安全的环形队列操作。
 

@@ -1,3 +1,7 @@
+# Session-File
+
+> 使用GoFrame框架的ghttp.Server实现Session的文件存储。默认情况下，Session存储采用内存和文件结合的方式，通过StorageFile实现持久化管理。得益于gcache模块，Session数据操作高效，特别适合读多写少的场景。同时，演示示例展示了如何在GoFrame项目中设置与获取Session。
+
 ## 文件存储
 
 在默认情况下， `ghttp.Server` 的 `Session` 存储使用了 `内存+文件` 的方式，使用 `StorageFile` 对象实现。具体原理为：
@@ -10,9 +14,11 @@
 6. 序列化/反序列化使用的是标准库的 `json.Marshal/UnMarshal` 方法；
 
 从原理可知，当 `Session` 为读多写少的场景中， `Session` 的数据操作非常高效。
-:::tip
-有个注意的细节，由于文件存储涉及到文件操作，为便于降低 `IO` 开销并提高 `Session` 操作性能，并不是每一次 `Session` 请求结束后都会立即刷新对应 `Session` 的 `TTL` 时间。而只有当涉及到更新操作（被标记为 `dirty`）时才会立即刷新其 `TTL`；针对于读取请求，将会每隔 `一分钟` 更新前一分钟内读取操作对应的 `Session` 文件 `TTL` 时间，以便于 `Session` 自动续活。
-:::
+
+> **提示**
+>
+> 有个注意的细节，由于文件存储涉及到文件操作，为便于降低 `IO` 开销并提高 `Session` 操作性能，并不是每一次 `Session` 请求结束后都会立即刷新对应 `Session` 的 `TTL` 时间。而只有当涉及到更新操作（被标记为 `dirty`）时才会立即刷新其 `TTL`；针对于读取请求，将会每隔 `一分钟` 更新前一分钟内读取操作对应的 `Session` 文件 `TTL` 时间，以便于 `Session` 自动续活。
+
 ## 使用示例
 
 ```go

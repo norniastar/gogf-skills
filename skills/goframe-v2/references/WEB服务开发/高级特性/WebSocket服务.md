@@ -1,6 +1,10 @@
+# WebSocket服务
+
+> 使用GoFrame框架开发WebSocket服务，包括HTML5客户端、WebSocket服务端、HTTPS支持和安全校验等内容。通过示例代码，展示了WebSocket的连接与信息传递机制，并详细说明了服务端与客户端之间的通信流程和数据处理方法，让读者能够快速上手并实现功能齐全的WebSocket服务。
+
 使用 `goframe` 框架进行 `websocket` 开发相当简单。我们以下通过实现一个简单的 `echo服务器` 来演示 `goframe` 框架的 `websocket` 的使用（客户端使用`HTML5`实现）。
 
-示例代码：[Websocket Example](/examples/httpserver/websocket)
+示例代码：[Websocket Example](https://goframe.org/examples/httpserver/websocket)
 
 ## HTML5客户端
 

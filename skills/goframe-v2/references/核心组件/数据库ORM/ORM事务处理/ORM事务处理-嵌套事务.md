@@ -1,3 +1,7 @@
+# ORM事务处理-嵌套事务
+
+> 使用GoFrame框架中的ORM功能来处理嵌套事务的问题。文章详细讲解了嵌套事务的基本原理、方法以及日志信息，同时给出了常规操作和闭包操作的示例，并指出可能出现的问题。最后提供了嵌套事务在工程中的参考示例，帮助开发者理解在实际项目中如何应用。
+
 从 `GoFrame ORM` 支持数据库嵌套事务，嵌套事务在业务项目中用得比较多，特别是业务模块之间的相互调用，保证各个业务模块的数据库操作都处于一个事务中，其原理是通过传递的 `context` 上下文来隐式传递和关联同一个事务对象。需要注意的是，数据库服务往往并不支持嵌套事务，而是依靠 `ORM` 组件层通过 `Transaction Save Point` 特性实现的。同样的，我们推荐使用 `Transaction` 闭包方法来实现嵌套事务操作。为了保证文档的完整性，因此我们这里仍然从最基本的事务操作方法开始来介绍嵌套事务操作。
 
 ## 一、示例SQL
@@ -131,47 +135,49 @@ db.Transaction(ctx, func(ctx context.Context, tx gdb.Tx) error {
 2021-05-22 21:18:46.675 [DEBU] [  0 ms] [default] [txid:1] ROLLBACK TO SAVEPOINT `transaction0`
 2021-05-22 21:18:46.676 [DEBU] [  1 ms] [default] [txid:1] ROLLBACK
 ```
-:::warning
-假如 `ctx` 上下文变量没有层层传递下去，那么嵌套事务将会失败，我们来看一个错误的例子：
 
-```go
-db.Transaction(ctx, func(ctx context.Context, tx gdb.Tx) error {
-    // Nested transaction 1.
-    if err := db.Transaction(ctx, func(ctx context.Context, tx gdb.Tx) error {
-        _, err := db.Model(table).Ctx(ctx).Data(g.Map{"id": 1, "name": "john"}).Insert()
-        return err
-    }); err != nil {
-        return err
-    }
-    // Nested transaction 2, panic.
-    if err := db.Transaction(ctx, func(ctx context.Context, tx gdb.Tx) error {
-        _, err := db.Model(table).Data(g.Map{"id": 2, "name": "smith"}).Insert()
-        // Create a panic that can make this transaction rollback automatically.
-        panic("error")
-        return err
-    }); err != nil {
-        return err
-    }
-    return nil
-})
-```
+> **警告**
+>
+> 假如 `ctx` 上下文变量没有层层传递下去，那么嵌套事务将会失败，我们来看一个错误的例子：
+>
+> ```go
+> db.Transaction(ctx, func(ctx context.Context, tx gdb.Tx) error {
+>     // Nested transaction 1.
+>     if err := db.Transaction(ctx, func(ctx context.Context, tx gdb.Tx) error {
+>         _, err := db.Model(table).Ctx(ctx).Data(g.Map{"id": 1, "name": "john"}).Insert()
+>         return err
+>     }); err != nil {
+>         return err
+>     }
+>     // Nested transaction 2, panic.
+>     if err := db.Transaction(ctx, func(ctx context.Context, tx gdb.Tx) error {
+>         _, err := db.Model(table).Data(g.Map{"id": 2, "name": "smith"}).Insert()
+>         // Create a panic that can make this transaction rollback automatically.
+>         panic("error")
+>         return err
+>     }); err != nil {
+>         return err
+>     }
+>     return nil
+> })
+> ```
+>
+> 打开 `SQL` 执行日志，执行后，您将会看到以下日志内容：
+>
+> ```html
+> 2021-05-22 21:29:38.841 [DEBU] [  3 ms] [default] [txid:1] BEGIN
+> 2021-05-22 21:29:38.842 [DEBU] [  1 ms] [default] [txid:1] SAVEPOINT `transaction0`
+> 2021-05-22 21:29:38.843 [DEBU] [  1 ms] [default] [txid:1] SHOW FULL COLUMNS FROM `user`
+> 2021-05-22 21:29:38.845 [DEBU] [  2 ms] [default] [txid:1] INSERT INTO `user`(`id`,`name`) VALUES(1,'john')
+> 2021-05-22 21:29:38.845 [DEBU] [  0 ms] [default] [txid:1] RELEASE SAVEPOINT `transaction0`
+> 2021-05-22 21:29:38.846 [DEBU] [  1 ms] [default] [txid:1] SAVEPOINT `transaction0`
+> 2021-05-22 21:29:38.847 [DEBU] [  1 ms] [default] INSERT INTO `user`(`id`,`name`) VALUES(2,'smith')
+> 2021-05-22 21:29:38.848 [DEBU] [  0 ms] [default] [txid:1] ROLLBACK TO SAVEPOINT `transaction0`
+> 2021-05-22 21:29:38.848 [DEBU] [  0 ms] [default] [txid:1] ROLLBACK
+> ```
+>
+> 可以看到，第二条 `INSERT` 操作 ``INSERT INTO `user`(`id`,`name`) VALUES(2,'smith') `` 没有事务ID打印，表示没有使用到事务，那么该操作将会被真正提交到数据库执行，并不能被回滚。
 
-打开 `SQL` 执行日志，执行后，您将会看到以下日志内容：
-
-```html
-2021-05-22 21:29:38.841 [DEBU] [  3 ms] [default] [txid:1] BEGIN
-2021-05-22 21:29:38.842 [DEBU] [  1 ms] [default] [txid:1] SAVEPOINT `transaction0`
-2021-05-22 21:29:38.843 [DEBU] [  1 ms] [default] [txid:1] SHOW FULL COLUMNS FROM `user`
-2021-05-22 21:29:38.845 [DEBU] [  2 ms] [default] [txid:1] INSERT INTO `user`(`id`,`name`) VALUES(1,'john')
-2021-05-22 21:29:38.845 [DEBU] [  0 ms] [default] [txid:1] RELEASE SAVEPOINT `transaction0`
-2021-05-22 21:29:38.846 [DEBU] [  1 ms] [default] [txid:1] SAVEPOINT `transaction0`
-2021-05-22 21:29:38.847 [DEBU] [  1 ms] [default] INSERT INTO `user`(`id`,`name`) VALUES(2,'smith')
-2021-05-22 21:29:38.848 [DEBU] [  0 ms] [default] [txid:1] ROLLBACK TO SAVEPOINT `transaction0`
-2021-05-22 21:29:38.848 [DEBU] [  0 ms] [default] [txid:1] ROLLBACK
-```
-
-可以看到，第二条 `INSERT` 操作 ``INSERT INTO `user`(`id`,`name`) VALUES(2,'smith') `` 没有事务ID打印，表示没有使用到事务，那么该操作将会被真正提交到数据库执行，并不能被回滚。
-:::
 ## 四、 `SavePoint/RollbackTo`
 
 开发者也可以灵活使用 `Transaction Save Point` 特性，并实现自定义的 `SavePoint` 命名以及指定 `Point` 回滚操作。

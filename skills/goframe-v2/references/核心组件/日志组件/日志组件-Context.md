@@ -1,3 +1,7 @@
+# 日志组件-Context
+
+> 详细讲解`GoFrame`框架`glog`日志组件如何通过`Context`上下文变量实现日志打印（`v2+`版本`ctx`为必选参数）。重点介绍自定义`CtxKeys`配置，通过配置文件指定需要从`context.Context`中读取并输出的键名（如`RequestId`、`UserId`）。说明不能使用自定义类型作为Key的注意事项，内置支持`OpenTelemetry`标准的链路跟踪特性，以及Context会传递给自定义`Handler`。
+
 从`v2`版本开始，`glog`组件将`ctx`上下文变量作为日志打印的必需参数。
 
 ## 自定义`CtxKeys`
@@ -66,4 +70,4 @@ Stack:
 
 ## 链路跟踪支持
 
-`glog` 组件支持 `OpenTelemetry` 标准的链路跟踪特性，该支持是内置的，无需开发者做任何设置，具体请参考章节： [服务链路跟踪](../../服务可观测性/服务链路跟踪/服务链路跟踪.md)
+`glog` 组件支持 `OpenTelemetry` 标准的链路跟踪特性，该支持是内置的，无需开发者做任何设置，具体请参考章节： [服务链路跟踪](https://goframe.org/docs/obs/tracing)

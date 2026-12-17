@@ -1,3 +1,7 @@
+# 数据返回-JSON/XML
+
+> 使用GoFrame框架的Response对象实现数据返回功能，支持JSON和XML格式输出。通过WriteJson、WriteXml等方法，可以轻松实现内容输出。示例代码展示了如何使用GoFrame构建HTTP服务器，并提供支持JSONP协议的实现方式。
+
 相关方法：
 
 ```go
@@ -13,9 +17,11 @@ func (r *Response) WriteXmlExit(content interface{}, rootTag ...string) error
 
 1. `WriteJson*` 方法用于返回 `JSON` 数据格式，参数为任意类型，可以为 `string`、 `map`、 `struct` 等等。返回的 `Content-Type` 为 `application/json`。
 2. `WriteXml*` 方法用于返回 `XML` 数据格式，参数为任意类型，可以为 `string`、 `map`、 `struct` 等等。返回的 `Content-Type` 为 `application/xml`。
-:::tip
-对 `JSON` 数据格式支持的同时，同时也支持 `JSONP` 协议。
-:::
+
+> **提示**
+>
+> 对 `JSON` 数据格式支持的同时，同时也支持 `JSONP` 协议。
+
 ## `JSON`
 
 ```go

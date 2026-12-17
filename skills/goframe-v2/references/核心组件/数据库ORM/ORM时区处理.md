@@ -1,3 +1,7 @@
+# ORM时区处理
+
+> 在GoFrame框架中处理ORM操作中的时区问题，特别是使用MySQL数据库时的时区转换。我们讲解了如何通过设置loc参数来控制time.Time对象在提交到数据库时的时区处理，并提供了相关代码示例和配置建议，帮助开发者在处理数据库操作时更好地管理时区。
+
 ## 基本介绍
 
 这个问题由于大家问得比较多，因此单独开了一个章节详细介绍一下 `ORM` 中的时区处理是怎么一回事。我们这里以 `MySQL` 数据库为例来介绍时区转换的事情，本地时区我们设定为 `+8` 时区，数据库时区也是 `+8` 时区。
@@ -36,9 +40,11 @@ db.Model("user").Ctx(ctx).Where("create_time>? and create_time<?", t1, t2).One()
 ```
 
 这里由于通过 `time.ParseInLocation` 创建的 `time.Time` 时间对象是 `+8` 时区，和 `loc=Local` 的时区一致，那么提交到数据库执行时不会被底层的 `driver` 修改。
-:::warning
-注意在写入数据中包含 `time.Time` 参数时，也需要注意时区转换的问题。
-:::
+
+> **警告**
+>
+> 注意在写入数据中包含 `time.Time` 参数时，也需要注意时区转换的问题。
+
 ### 示例2，不设置 `loc` 参数
 
 **配置文件**
@@ -67,9 +73,11 @@ db.Model("user").Ctx(ctx).Where("create_time>? and create_time<?", t1, t2).One()
 ```
 
 这里由于通过 `time.ParseInLocation` 创建的 `time.Time` 时间对象是 `+8` 时区，那么提交到数据库执行时会被底层的 `driver` 修改为 `UTC` 时区。
-:::warning
-注意在写入数据中包含 `time.Time` 参数时，也需要注意时区转换的问题。
-:::
+
+> **警告**
+>
+> 注意在写入数据中包含 `time.Time` 参数时，也需要注意时区转换的问题。
+
 ## 改进建议
 
 建议在配置中统一加上 `locl` 配置，例如（MySQL）： `loc=Local&parseTime=true`。以下是一个可供参考的配置：

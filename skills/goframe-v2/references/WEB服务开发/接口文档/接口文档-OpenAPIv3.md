@@ -1,9 +1,11 @@
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
+# 接口文档-OpenAPIv3
 
-:::tip
-`OpenAPIv3` 协议主要使用在规范路由中，阅读接口文档协议介绍之前，请先了解一下规范路由： [路由注册-规范路由](../路由管理/路由管理-路由注册/路由注册-规范路由/路由注册-规范路由.md)
-:::
+> 在GoFrame框架中使用OpenAPIv3协议来规范接口文档的生成。通过嵌入g.Meta元数据结构体，可以自动生成包含协议标签的接口信息。此外，文中还展示了如何自定义扩展标签和手动完善接口文档。
+
+> **提示**
+>
+> `OpenAPIv3` 协议主要使用在规范路由中，阅读接口文档协议介绍之前，请先了解一下规范路由： [路由注册-规范路由](../路由管理/路由管理-路由注册/路由注册-规范路由/路由注册-规范路由.md)
+
 ## 一、 `OpenAPIv3`
 
 详细的 `OpenAPIv3` 协议介绍请参考： [https://swagger.io/specification/](https://swagger.io/specification/)
@@ -36,9 +38,10 @@ import TabItem from '@theme/TabItem';
 | `default` | 参数的默认值 | 缩写 `d` |
 | `mime` | 接口的 `MIME` 类型，例如 `multipart/form-data` 一般是全局设置，默认为 `application/json`。 | 用于 `g.Meta` 标识接口元数据 |
 | `type` | 参数的类型，一般不需要设置，特殊参数需要手动设置，例如 `file` | 仅用于参数属性 |
-:::tip
-更多标签请参考标准的 `OpenAPIv3` 协议： [https://swagger.io/specification/](https://swagger.io/specification/)
-:::
+
+> **提示**
+>
+> 更多标签请参考标准的 `OpenAPIv3` 协议： [https://swagger.io/specification/](https://swagger.io/specification/)
 
 <!--
 
@@ -51,8 +54,7 @@ import TabItem from '@theme/TabItem';
 
 `responseExample` 支持的 `json` 文件格式如下：
 
-<Tabs>
-    <TabItem value="array" label="Array">
+**Array**
     ```json
     [
         {
@@ -67,9 +69,8 @@ import TabItem from '@theme/TabItem';
         }
     ]
     ```
-    </TabItem>
     
-    <TabItem value="object" label="Object">
+**Object**
     ```json
     {
         "success": {
@@ -84,8 +85,6 @@ import TabItem from '@theme/TabItem';
         }
     }
     ```
-    </TabItem>
-</Tabs>
 
 -->
 
@@ -301,4 +300,4 @@ func openApiBasicAuth(r *ghttp.Request) {
 }
 ```
 
-详细介绍请参考代码示例文档：[swagger-auth](../../../examples/httpserver/swagger-auth/swagger-auth.md)
+详细介绍请参考代码示例文档：[swagger-auth](../../../examples/httpserver/swagger-auth)

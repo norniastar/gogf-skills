@@ -1,3 +1,7 @@
+# ORM事务处理-事务传播
+
+> GoFrame ORM事务传播功能提供了灵活的事务管理机制，支持多种事务传播行为，满足复杂业务场景下的事务处理需求。
+
 事务传播（`Transaction Propagation`）是`GoFrame ORM`框架提供的一种高级事务管理机制，用于控制嵌套事务的行为。在复杂的业务场景中，一个事务方法可能会调用其他事务方法，此时需要明确定义事务的传播行为，以确保数据的一致性和完整性。
 
 ## 基本介绍
@@ -14,9 +18,9 @@
 - `PropagationMandatory`：如果当前存在事务，则加入该事务；如果不存在事务，则抛出异常。
 - `PropagationNever`：以非事务方式执行，如果当前存在事务，则抛出异常。
 
-:::info
-注意事项：为保证和旧版本事务处理的兼容性，`GoFrame ORM`默认的事务传播类型为`PropagationNested`，而不是`PropagationRequired`。
-:::
+> **说明**
+>
+> 注意事项：为保证和旧版本事务处理的兼容性，`GoFrame ORM`默认的事务传播类型为`PropagationNested`，而不是`PropagationRequired`。
 
 ## 使用优势
 
@@ -45,9 +49,9 @@ CREATE TABLE IF NOT EXISTS `user` (
 );
 ```
 
-:::tip
-如果您想逐步运行以下示例，您需要在每次运行新示例之前清空一下`user`表数据。
-:::
+> **提示**
+>
+> 如果您想逐步运行以下示例，您需要在每次运行新示例之前清空一下`user`表数据。
 
 ### PropagationNested (嵌套事务，默认)
 

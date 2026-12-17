@@ -1,3 +1,7 @@
+# HTTPS & TLS
+
+> 使用GoFrame框架构建HTTPS服务，包括准备工作、示例代码以及通过Let’s Encrypt获取免费SSL证书的方法。同时，还探讨了如何在同一WebServer下同时支持HTTP和HTTPS访问协议的方法，确保您的应用更安全。
+
 ## HTTPS服务
 
 建立 `HTTPS` 服务非常简单，使用框架WebServer提供的 `EnableHTTPS(certFile, keyFile string) error` 方法即可。很显然，该方法中需要提供两个参数，即两个用于 `HTTPS` 非对称加密的证书文件以及对应的秘钥文件。

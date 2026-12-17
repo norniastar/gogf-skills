@@ -1,3 +1,7 @@
+# 配置管理-AdapterFile
+
+> 全面讲解`GoFrame`框架`gcfg`组件中`AdapterFile`的使用，作为框架默认的配置管理实现方式，基于文件进行配置加载和读取。介绍两种使用方式：通过`g.Cfg()`单例对象便捷使用，或通过`gcfg.NewWithAdapter`方法创建自定义配置管理对象。提供完整代码示例展示YAML配置文件的加载和读取，包括服务器和数据库配置。
+
 ## `AdapterFile`
 
 `AdapterFile` 是框架默认的配置管理实现方式，基于文件的配置加载和读取。

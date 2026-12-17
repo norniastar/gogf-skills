@@ -1,3 +1,7 @@
+# HTTPClient-请求信息打印
+
+> 使用GoFrame框架中的HTTP客户端功能获取和打印HTTP请求的原始输入和输出信息。主要方法包括Raw、RawDump、RawRequest和RawResponse，适用于调试HTTP请求。示例展示了使用GoFrame框架发送POST请求并打印请求和响应的具体方法。
+
 ## 基本介绍
 
 `http` 客户端支持对HTTP请求的输入与输出原始信息获取与打印，方便调试，相关方法如下：
