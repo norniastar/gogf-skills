@@ -26,6 +26,7 @@ var (
 	// end of the line, e.g. "  </p> ```", which leaves the fence open.
 	fenceAtEndRe    = regexp.MustCompile("^((?:> ?)*)(.*\\S)\\s*```\\s*$")
 	inlineLinkRe    = regexp.MustCompile(`\[([^\]]*)\]\(([^)\s]+)\)`)
+	codeSpanRe      = regexp.MustCompile("`+[^`]*`+")
 	admonitionTitle = map[string]string{
 		"tip":     "提示",
 		"info":    "说明",
@@ -147,9 +148,9 @@ func prefix(inAdmonition bool) string {
 	return ""
 }
 
-// RewriteLinks calls resolve for every inline Markdown link outside fenced
-// code and replaces the link with the returned target. When resolve returns
-// an empty target the link is replaced by its plain text.
+// RewriteLinks calls resolve for every inline Markdown link outside code and
+// replaces the link with the returned target. When resolve returns an empty
+// target the link is replaced by its plain text.
 func RewriteLinks(body string, resolve func(target string) string) string {
 	var (
 		lines   = strings.Split(body, "\n")
@@ -163,16 +164,42 @@ func RewriteLinks(body string, resolve func(target string) string) string {
 		if inFence || !strings.Contains(line, "](") {
 			continue
 		}
-		lines[i] = inlineLinkRe.ReplaceAllStringFunc(line, func(s string) string {
-			m := inlineLinkRe.FindStringSubmatch(s)
-			target := resolve(m[2])
-			if target == "" {
-				return m[1]
-			}
-			return "[" + m[1] + "](" + target + ")"
-		})
+		lines[i] = rewriteLine(line, resolve)
 	}
 	return strings.Join(lines, "\n")
+}
+
+// rewriteLine rewrites the links of one line. A match that starts inside a
+// code span is Go generics, such as `New[T](limit)`, and stays as it is.
+func rewriteLine(line string, resolve func(target string) string) string {
+	var (
+		b     strings.Builder
+		last  int
+		spans = codeSpanRe.FindAllStringIndex(line, -1)
+	)
+	for _, m := range inlineLinkRe.FindAllStringSubmatchIndex(line, -1) {
+		if inSpan(spans, m[0]) {
+			continue
+		}
+		label, target := line[m[2]:m[3]], resolve(line[m[4]:m[5]])
+		b.WriteString(line[last:m[0]])
+		if target == "" {
+			b.WriteString(label)
+		} else {
+			b.WriteString("[" + label + "](" + target + ")")
+		}
+		last = m[1]
+	}
+	return b.String() + line[last:]
+}
+
+func inSpan(spans [][]int, pos int) bool {
+	for _, s := range spans {
+		if s[0] <= pos && pos < s[1] {
+			return true
+		}
+	}
+	return false
 }
 
 // Summary returns the first sentence of text, cut to at most maxRunes runes.

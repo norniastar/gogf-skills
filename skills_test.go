@@ -55,7 +55,10 @@ func TestSkillMatchesTemplate(t *testing.T) {
 	}
 }
 
-var linkRe = regexp.MustCompile(`\]\(([^)\s]+)\)`)
+var (
+	linkRe     = regexp.MustCompile(`\]\(([^)\s]+)\)`)
+	codeSpanRe = regexp.MustCompile("`+[^`]*`+")
+)
 
 // TestRelativeLinks checks that every relative link in the skill's Markdown
 // points to a file or directory that is shipped with the skill.
@@ -77,6 +80,8 @@ func TestRelativeLinks(t *testing.T) {
 			if inFence {
 				continue
 			}
+			// Go generics in a code span, `New[T](limit)`, look like a link.
+			line = codeSpanRe.ReplaceAllString(line, "")
 			for _, m := range linkRe.FindAllStringSubmatch(line, -1) {
 				target := m[1]
 				if strings.HasPrefix(target, "#") || strings.Contains(target, "://") || strings.HasPrefix(target, "mailto:") {

@@ -123,13 +123,14 @@ func (m *Manager) Save(list []Example) error {
 	return nil
 }
 
-// IndexContent renders examples/README.MD, grouped by top-level folder.
-func (m *Manager) IndexContent(list []Example) string {
+// IndexContent renders examples/README.MD, grouped by top-level folder. source
+// names the gogf/examples revision the projects are from.
+func (m *Manager) IndexContent(list []Example, source string) string {
 	var (
 		b    strings.Builder
 		last string
 	)
-	b.WriteString("# GoFrame 示例索引\n\n")
+	fmt.Fprintf(&b, "# GoFrame 示例索引\n\n来源：gogf/examples %s。\n\n", source)
 	b.WriteString("每个目录是一个完整、可运行的项目（含 README、配置与代码）。完整工程结构优先参考 `practices/`；集成某个中间件时打开对应目录即可。示例不附带 `go.sum`，要在本地运行时先执行 `go mod tidy`。\n")
 	for _, e := range list {
 		group, _, _ := strings.Cut(e.RelativePath, "/")
@@ -181,6 +182,9 @@ func copyDir(src, dst string) error {
 		if filepath.Ext(p) == ".go" {
 			return copyGoFile(p, target, info.Mode().Perm())
 		}
+		if strings.EqualFold(filepath.Ext(p), ".md") {
+			return copyMarkdown(p, target, info.Mode().Perm())
+		}
 		return copyFile(p, target, info.Mode().Perm())
 	})
 }
@@ -196,6 +200,26 @@ func copyGoFile(src, dst string, perm fs.FileMode) error {
 		content = formatted
 	}
 	return os.WriteFile(dst, content, perm)
+}
+
+// copyMarkdown points links to a documentation site page of another example,
+// "../name/name.md", at that example's directory: the page exists only there.
+func copyMarkdown(src, dst string, perm fs.FileMode) error {
+	content, err := os.ReadFile(src)
+	if err != nil {
+		return err
+	}
+	text := markdown.RewriteLinks(string(content), func(target string) string {
+		dir := path.Dir(target)
+		if path.Base(target) != path.Base(dir)+".md" {
+			return target
+		}
+		if info, err := os.Stat(filepath.Join(filepath.Dir(src), filepath.FromSlash(dir))); err != nil || !info.IsDir() {
+			return target
+		}
+		return dir
+	})
+	return os.WriteFile(dst, []byte(text), perm)
 }
 
 func copyFile(src, dst string, perm fs.FileMode) error {

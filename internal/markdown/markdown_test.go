@@ -25,6 +25,14 @@ func TestRewriteLinks(t *testing.T) {
 	}
 }
 
+func TestRewriteLinksSkipsCodeSpans(t *testing.T) {
+	in := "call `New[T](limit)`, see [`New`](x.md)"
+	got := RewriteLinks(in, func(string) string { return "y.md" })
+	if want := "call `New[T](limit)`, see [`New`](y.md)"; got != want {
+		t.Errorf("RewriteLinks() = %q, want %q", got, want)
+	}
+}
+
 func TestSummary(t *testing.T) {
 	if got := Summary("第一句。第二句。", 50); got != "第一句。" {
 		t.Errorf("Summary() = %q", got)

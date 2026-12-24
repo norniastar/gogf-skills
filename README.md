@@ -6,14 +6,14 @@ GoFrame Skills is an AI skill set tailored for the GoFrame framework, designed t
 - 💡 **Rich Practical Examples**: Includes code examples for various project types such as HTTP services and gRPC microservices to help you get started quickly.
 - 🤖 **AI-Powered Development**: Empowers AI to deeply understand GoFrame conventions and best practices, generating high-quality, production-ready code.
 
-> This repository is a fork of [gogf/skills](https://github.com/gogf/skills). It regenerates the bundled documentation from the latest gf-site and gogf/examples, and rewrites `SKILL.md` along Anthropic's [Agent Skills best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices): only what an agent cannot read from the project, the commands that check the work, and what to do when a task does not go as planned.
+> This repository is a fork of [gogf/skills](https://github.com/gogf/skills). It regenerates the bundled documentation from gf-site and gogf/examples, records the upstream commits in the indexes, and rewrites `SKILL.md` along Anthropic's [Agent Skills best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices): only what an agent cannot read from the project, the commands that check the work, and what to do when a task does not go as planned.
 
 ## What's inside
 
 | Path | Purpose |
 | --- | --- |
 | [`skills/goframe-v2/SKILL.md`](skills/goframe-v2/SKILL.md) | What the agent reads first: workflow, project layout, ORM/error conventions and how to verify changes |
-| [`skills/goframe-v2/references/`](skills/goframe-v2/references/README.MD) | Official GoFrame documentation (Chinese), one line per document in `README.MD` |
+| [`skills/goframe-v2/references/`](skills/goframe-v2/references/README.MD) | Official GoFrame documentation (Chinese), with one index per topic |
 | [`skills/goframe-v2/examples/`](skills/goframe-v2/examples/README.MD) | Complete example projects from gogf/examples |
 
 The agent loads only the skill's name and description until a task needs it, then opens individual documents and examples on demand.
