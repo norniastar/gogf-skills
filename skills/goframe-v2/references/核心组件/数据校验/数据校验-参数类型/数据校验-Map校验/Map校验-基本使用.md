@@ -1,6 +1,6 @@
 # Map校验-基本使用
 
-> 详细讲解`GoFrame`框架`gvalid`组件中对Map类型数据进行校验的基本使用方法。包括两个实用示例：使用默认错误提示进行校验，以及使用自定义错误提示进行校验。展示如何定义`rules`和`messages`参数，对`passport`、`password`等字段应用`required`、`length`、`same`等校验规则，演示错误信息的返回格式和处理方式。
+> 详细讲解 `GoFrame` 框架 `gvalid` 组件中对 `Map` 类型数据进行校验的基本使用方法。包括两个实用示例：使用默认错误提示进行校验，以及使用自定义错误提示进行校验。展示如何通过链式方法 `Rules` 和 `Messages` 传入校验规则与提示文案，对 `passport`、`password` 等字段应用 `required`、`length`、`same` 等校验规则，演示错误信息的返回格式和处理方式。
 
 ## 默认错误提示
 
@@ -42,7 +42,7 @@ func main() {
         "length":   "The passport value `` length must be between 6 and 16",
     },
     "password": {
-        "same": "The password value `123456` must be the same as field password2",
+        "same": "The password value `123456` must be the same as field password2 value `1234567`",
     },
 }
 ```

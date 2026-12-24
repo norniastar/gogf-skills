@@ -8,10 +8,12 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
 	"gogf-skills/internal/markdown"
+	"gogf-skills/references"
 )
 
 const testSkillPath = "skills/goframe-v2"
@@ -101,6 +103,82 @@ func TestRelativeLinks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+}
+
+// maxIndexBytes keeps an index readable in one call: agents' file tools cut a
+// read at about 25,000 tokens, which is close to 60 KB of these indexes.
+const maxIndexBytes = 48 << 10
+
+// TestReferenceIndexes checks that the indexes list every document exactly
+// once, that none is too long to read in one call, and that SKILL.md links to
+// each topic index.
+func TestReferenceIndexes(t *testing.T) {
+	var (
+		root   = filepath.Join(testSkillPath, "references")
+		docs   []string
+		topics []string
+		listed = map[string]int{}
+	)
+	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		if d.Name() != references.IndexName {
+			docs = append(docs, p)
+			return nil
+		}
+		content, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		if len(content) > maxIndexBytes {
+			t.Errorf("%s: %d bytes, want at most %d: add a sub-folder to splitTopics", p, len(content), maxIndexBytes)
+		}
+		if filepath.Dir(p) != root {
+			topics = append(topics, p)
+		}
+		for _, target := range linkTargets(t, p, string(content)) {
+			listed[target]++
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(topics) == 0 {
+		t.Fatal("no topic indexes found")
+	}
+	for _, doc := range docs {
+		if listed[doc] != 1 {
+			t.Errorf("%s: listed %d times in the indexes, want once", doc, listed[doc])
+		}
+	}
+	skillFile := filepath.Join(testSkillPath, "SKILL.md")
+	skill, err := os.ReadFile(skillFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	targets := linkTargets(t, skillFile, string(skill))
+	for _, topic := range topics {
+		if !slices.Contains(targets, topic) {
+			t.Errorf("SKILL.tpl.md does not link to %s", topic)
+		}
+	}
+}
+
+// linkTargets returns the links in content as paths, resolved against file.
+func linkTargets(t *testing.T, file, content string) []string {
+	t.Helper()
+	var targets []string
+	for _, m := range linkRe.FindAllStringSubmatch(content, -1) {
+		target, err := url.PathUnescape(m[1])
+		if err != nil {
+			t.Errorf("%s: link %q: %v", file, m[1], err)
+			continue
+		}
+		targets = append(targets, filepath.Join(filepath.Dir(file), filepath.FromSlash(target)))
+	}
+	return targets
 }
 
 var (

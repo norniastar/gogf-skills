@@ -8,7 +8,16 @@ license: Apache-2.0
 
 ## What this skill contains
 
-- [`references/README.MD`](./references/README.MD): index of the official GoFrame documentation (Chinese), one line per document, grouped by topic. The documents follow the latest GoFrame release; APIs differ between v2 minor versions, and the version in the project's `go.mod` is the one that applies. `go doc github.com/gogf/gf/v2/<package> <Symbol>` shows the API of that version.
+- `references/`: the official GoFrame documentation (Chinese), with one index per topic and one line per document in it. Open the index of the topic you need:
+  - [核心组件/数据库ORM](./references/核心组件/数据库ORM/README.MD): models, queries, transactions, soft delete, sharding, drivers
+  - [核心组件](./references/核心组件/README.MD): configuration, logging, errors, validation, type conversion, caching, templates, i18n, commands, resources
+  - [WEB服务开发](./references/WEB服务开发/README.MD): routing, middleware, request input, responses, HTTP client, session, OpenAPI
+  - [微服务开发](./references/微服务开发/README.MD): gRPC, registry, load balancing, config center
+  - [服务可观测性](./references/服务可观测性/README.MD): tracing, metrics
+  - [开发工具](./references/开发工具/README.MD): the gf CLI
+  - [组件列表](./references/组件列表/README.MD): containers, encoding, encryption, networking, files, timers, other utility packages
+  - [快速开始](./references/快速开始/README.MD), [项目脚手架](./references/项目脚手架/README.MD), [框架设计](./references/框架设计/README.MD), [项目部署](./references/项目部署/README.MD): first steps, API development, project structure, deployment
+- [`references/README.MD`](./references/README.MD) names the upstream revision of the documents. APIs differ between v2 minor versions, and the version in the project's `go.mod` is the one that applies: `go doc github.com/gogf/gf/v2/<package> <Symbol>` shows the API of that version.
 - [`examples/README.MD`](./examples/README.MD): index of complete example projects. [practices/user-http-service](./examples/practices/user-http-service) and [practices/user-grpc-service](./examples/practices/user-grpc-service) show the recommended project structure end to end.
 
 ## Commands
@@ -43,7 +52,7 @@ These are this team's decisions. Where the project's existing code does somethin
   _, err = dao.User.Ctx(ctx).Where(cols.Id, id).Data(g.Map{cols.LastLoginAt: nil}).Update()
   ```
 
-- Errors are created and wrapped with `gerror` (`gerror.New`, `gerror.Wrap`, `gerror.NewCode(gcode.CodeNotFound, ...)`), which keeps the stack trace and the error code that the response middleware returns as the API `code` field ([错误处理-最佳实践](./references/核心组件/错误处理/错误处理-最佳实践.md)).
+- Errors are created and wrapped with `gerror` (`gerror.New`, `gerror.Wrap`, `gerror.NewCode(gcode.CodeNotFound, ...)`), which keeps the stack trace and the error code that the response middleware returns as the API `code` field ([内置错误码](./references/核心组件/错误处理/错误处理-错误码特性/错误处理-内置错误码.md), [MiddlewareHandlerResponse](./references/WEB服务开发/路由管理/路由管理-中间件拦截器/中间件拦截器-内置中间件.md)).
 - GoFrame components (`g.Cfg()`, `g.Log()`, `gcache`, `gconv`, `gtime`, `gclient`) are preferred over third-party libraries that do the same job, unless the project already uses one.
 - Three or more related variable declarations are grouped in one `var ( ... )` block.
 
