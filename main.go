@@ -4,7 +4,8 @@
 //	go run . -docs ../gf-site/docs -examples ../examples
 //
 // It rewrites SKILL.md from SKILL.tpl.md and replaces the references/ and
-// examples/ folders together with their README.MD indexes.
+// examples/ folders together with their README.MD indexes, which record the
+// upstream commits they were generated from.
 package main
 
 import (
@@ -12,6 +13,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 
@@ -46,6 +48,14 @@ func run(docsPath, examplesPath, skillPath, skillName, tplPath string) error {
 	if err != nil {
 		return err
 	}
+	docsRevision, err := gitRevision(docsPath)
+	if err != nil {
+		return err
+	}
+	examplesRevision, err := gitRevision(examplesPath)
+	if err != nil {
+		return err
+	}
 
 	var (
 		refsManager     = references.New(docsPath, skillPath)
@@ -67,9 +77,11 @@ func run(docsPath, examplesPath, skillPath, skillName, tplPath string) error {
 	}
 
 	files := map[string]string{
-		"SKILL.md":                               strings.ReplaceAll(string(tpl), "{{SKILL_NAME}}", skillName),
-		filepath.Join("references", "README.MD"): refsManager.IndexContent(refs),
-		filepath.Join("examples", "README.MD"):   examplesManager.IndexContent(exampleList),
+		"SKILL.md":                             strings.ReplaceAll(string(tpl), "{{SKILL_NAME}}", skillName),
+		filepath.Join("examples", "README.MD"): examplesManager.IndexContent(exampleList, examplesRevision),
+	}
+	for name, content := range refsManager.Indexes(refs, docsRevision) {
+		files[filepath.Join("references", filepath.FromSlash(name))] = content
 	}
 	for name, content := range files {
 		if err = os.WriteFile(filepath.Join(skillPath, name), []byte(content), 0o644); err != nil {
@@ -81,6 +93,15 @@ func run(docsPath, examplesPath, skillPath, skillName, tplPath string) error {
 		fmt.Printf("link target not found, kept as plain text: %s\n", link)
 	}
 	return nil
+}
+
+// gitRevision returns the commit and date of the checkout that contains dir.
+func gitRevision(dir string) (string, error) {
+	out, err := exec.Command("git", "-C", dir, "log", "-1", "--abbrev=12", "--format=%h（%cs）").Output()
+	if err != nil {
+		return "", fmt.Errorf("read git revision of %s: %w", dir, err)
+	}
+	return strings.TrimSpace(string(out)), nil
 }
 
 func envOr(key, fallback string) string {

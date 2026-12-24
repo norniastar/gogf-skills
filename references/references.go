@@ -1,5 +1,5 @@
 // Package references turns the gf-site documentation into the skill's
-// references/ folder and its index.
+// references/ folder and its indexes.
 package references
 
 import (
@@ -27,6 +27,8 @@ const (
 	siteURL = "https://goframe.org"
 	// summaryRunes caps the per-entry description in the index.
 	summaryRunes = 90
+	// IndexName is the file name of every index inside references/.
+	IndexName = "README.MD"
 )
 
 // legacyExampleModule is the old in-repo example module; its packages moved to
@@ -36,12 +38,17 @@ const (
 	legacyExampleNote   = "> **说明**：本文代码引用的 `github.com/gogf/gf/example/...` 包来自已迁移的旧示例模块，照抄无法编译。请替换为当前项目模块下的对应包（如 `<module>/api/...`、`<module>/internal/controller/...`）；可运行的完整代码见 `examples/` 目录。"
 )
 
-// categoryOrder lists the top-level folders in the order a developer usually
-// needs them; folders not listed here follow in name order.
-var categoryOrder = []string{
-	"快速开始", "项目脚手架", "框架设计", "开发工具", "核心组件",
+// topicOrder lists the topics in the order a developer usually needs them;
+// topics not listed here follow in name order.
+var topicOrder = []string{
+	"快速开始", "项目脚手架", "框架设计", "开发工具", "核心组件/数据库ORM", "核心组件",
 	"WEB服务开发", "微服务开发", "服务可观测性", "组件列表", "项目部署",
 }
+
+// splitTopics are the nested folders that are topics of their own. Every other
+// topic is a top-level folder. Split a folder when its index outgrows the size
+// that TestReferenceIndexes allows.
+var splitTopics = []string{"核心组件/数据库ORM"}
 
 // Reference is one document copied into the skill.
 type Reference struct {
@@ -226,46 +233,111 @@ func relLink(fromDir, to, anchor string) string {
 	return markdown.EscapePath(filepath.ToSlash(rel)) + anchor
 }
 
-// IndexContent renders references/README.MD: one section per top-level
-// folder, each entry with a one-sentence summary.
-func (m *Manager) IndexContent(refs []Reference) string {
-	groups := map[string][]Reference{}
+// Indexes renders the indexes, keyed by their path inside references/: the
+// README.MD at the top lists the topics, and the one in each topic folder has a
+// line per document. source names the gf-site revision the documents are from.
+func (m *Manager) Indexes(refs []Reference, source string) map[string]string {
+	var (
+		indexes = map[string]string{}
+		topics  = map[string][]Reference{}
+		b       strings.Builder
+	)
 	for _, ref := range refs {
-		category, _, found := strings.Cut(ref.RelativePath, "/")
-		if !found {
-			category = "其他"
-		}
-		groups[category] = append(groups[category], ref)
+		topic := topicOf(ref.RelativePath)
+		topics[topic] = append(topics[topic], ref)
 	}
-	var b strings.Builder
-	b.WriteString("# GoFrame 文档索引\n\n")
-	b.WriteString("每行一篇文档：链接 + 一句话摘要，按主题分组。\n\n")
-	for _, category := range orderedCategories(groups) {
-		fmt.Fprintf(&b, "## %s\n\n", category)
-		for _, ref := range groups[category] {
-			name := strings.TrimSuffix(ref.RelativePath, path.Ext(ref.RelativePath))
-			fmt.Fprintf(&b, "- [%s](%s)：%s\n", name, markdown.EscapePath(ref.RelativePath), markdown.Summary(ref.Description, summaryRunes))
-		}
-		b.WriteString("\n")
+	fmt.Fprintf(&b, "# GoFrame 文档索引\n\n来源：gogf/gf-site %s。每个主题一份索引，索引中每行一篇文档：链接 + 一句话摘要。\n\n", source)
+	for _, topic := range orderedTopics(topics) {
+		file := path.Join(topic, IndexName)
+		fmt.Fprintf(&b, "- [%s](%s)：%d 篇\n", topic, markdown.EscapePath(file), len(topics[topic]))
+		indexes[file] = topicIndex(topic, topics[topic])
 	}
-	return strings.TrimRight(b.String(), "\n") + "\n"
+	for _, ref := range topics[""] {
+		b.WriteString(entry("", ref))
+	}
+	indexes[IndexName] = b.String()
+	return indexes
 }
 
-func orderedCategories(groups map[string][]Reference) []string {
+// topicIndex renders the index of one topic, with a section per sub-folder.
+func topicIndex(topic string, refs []Reference) string {
 	var (
-		seen   = map[string]bool{}
+		b        strings.Builder
+		names    []string
+		sections = map[string][]Reference{}
+	)
+	for _, ref := range refs {
+		name, _, found := strings.Cut(strings.TrimPrefix(ref.RelativePath, topic+"/"), "/")
+		if !found {
+			name = ""
+		} else if sections[name] == nil {
+			names = append(names, name)
+		}
+		sections[name] = append(sections[name], ref)
+	}
+	fmt.Fprintf(&b, "# %s\n\n", topic)
+	if len(names) > 0 {
+		fmt.Fprintf(&b, "分组：%s。\n\n", strings.Join(names, "、"))
+	}
+	for _, split := range splitTopics {
+		if rel, ok := strings.CutPrefix(split, topic+"/"); ok {
+			fmt.Fprintf(&b, "%s 单独索引：[%s](%s)。\n\n", rel, rel, markdown.EscapePath(path.Join(rel, IndexName)))
+		}
+	}
+	for _, ref := range sections[""] {
+		b.WriteString(entry(topic, ref))
+	}
+	for _, name := range names {
+		fmt.Fprintf(&b, "\n## %s\n\n", name)
+		for _, ref := range sections[name] {
+			b.WriteString(entry(topic, ref))
+		}
+	}
+	return strings.ReplaceAll(b.String(), "\n\n\n", "\n\n")
+}
+
+// entry renders one index line, linked relative to the topic's folder.
+func entry(topic string, ref Reference) string {
+	var (
+		name = strings.TrimSuffix(path.Base(ref.RelativePath), path.Ext(ref.RelativePath))
+		link = ref.RelativePath
+	)
+	if topic != "" {
+		link = strings.TrimPrefix(link, topic+"/")
+	}
+	return fmt.Sprintf("- [%s](%s)：%s\n", name, markdown.EscapePath(link), markdown.Summary(ref.Description, summaryRunes))
+}
+
+// topicOf returns the topic folder of a document, or "" for a document that
+// lies directly in references/.
+func topicOf(relativePath string) string {
+	for _, split := range splitTopics {
+		if strings.HasPrefix(relativePath, split+"/") {
+			return split
+		}
+	}
+	topic, _, found := strings.Cut(relativePath, "/")
+	if !found {
+		return ""
+	}
+	return topic
+}
+
+func orderedTopics(topics map[string][]Reference) []string {
+	var (
+		seen   = map[string]bool{"": true}
 		result []string
 		rest   []string
 	)
-	for _, c := range categoryOrder {
-		if _, ok := groups[c]; ok {
-			result = append(result, c)
-			seen[c] = true
+	for _, topic := range topicOrder {
+		if _, ok := topics[topic]; ok {
+			result = append(result, topic)
+			seen[topic] = true
 		}
 	}
-	for c := range groups {
-		if !seen[c] {
-			rest = append(rest, c)
+	for topic := range topics {
+		if !seen[topic] {
+			rest = append(rest, topic)
 		}
 	}
 	sort.Strings(rest)
