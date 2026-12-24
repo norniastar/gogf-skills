@@ -28,7 +28,7 @@ go test ./...    # one package: go test ./internal/service/user/...
 These are this team's decisions. Where the project's existing code does something differently, follow the project.
 
 - Business logic goes in `internal/service/<domain>/` as a plain `Service` struct created by `New()`, as in the practice examples. The `internal/logic/` plus `gf gen service` interface-registration pattern is used only when the project already has it or the user asks for it.
-- `Data()` and `Where()` take generated DO structs (`internal/model/do/`), not `g.Map`: DO fields match the table, `nil` fields are skipped, and a renamed column becomes a compile error after `gf gen dao`.
+- `Data()` and `Where()` take generated DO structs (`internal/model/do/`), not `g.Map`: DO fields match the table, `nil` fields are skipped, and a renamed column becomes a compile error after `gf gen dao`. A DO in `Where()` whose fields are all `nil` adds no condition: on a table with `deleted_at`, `Update()` then changes every row that is not soft-deleted and returns no error. A value that can be `nil` goes in as `Where(cols.Id, id)`, which becomes `id IS NULL` and matches no row.
 
   ```go
   cols := dao.User.Columns()
@@ -39,8 +39,8 @@ These are this team's decisions. Where the project's existing code does somethin
   }
   _, err = dao.User.Ctx(ctx).Where(cols.Id, in.Id).Data(data).Update()
 
-  // Set a column to NULL explicitly.
-  _, err = dao.User.Ctx(ctx).Where(do.User{Id: id}).Data(do.User{LastLoginAt: gdb.Raw("NULL")}).Update()
+  // Setting a column to NULL takes a g.Map, because a DO skips nil fields.
+  _, err = dao.User.Ctx(ctx).Where(cols.Id, id).Data(g.Map{cols.LastLoginAt: nil}).Update()
   ```
 
 - Errors are created and wrapped with `gerror` (`gerror.New`, `gerror.Wrap`, `gerror.NewCode(gcode.CodeNotFound, ...)`), which keeps the stack trace and the error code that the response middleware returns as the API `code` field ([错误处理-最佳实践](./references/核心组件/错误处理/错误处理-最佳实践.md)).
@@ -49,15 +49,16 @@ These are this team's decisions. Where the project's existing code does somethin
 
 ## Gotchas
 
-- Files under `internal/dao/`, `internal/model/do/`, `internal/model/entity/` and the generated controller files are rewritten by the next `gf gen` run. Changes go into their source (the schema, or the `api/` structs) followed by regeneration. When the generator cannot run (no gf CLI or no database), give the user the command instead of writing the files by hand.
+- `gf gen dao` rewrites `internal/dao/internal/`, `internal/model/do/` and `internal/model/entity/`; `gf gen ctrl` rewrites `api/<module>/<module>.go`. Changes to these files go into their source (the schema, or the structs in `api/<module>/v1/`) followed by regeneration. When the generator cannot run (no gf CLI or no database), give the user the command instead of writing these files by hand.
+- The other generated files are kept once they exist and are edited by hand: `internal/dao/<table>.go` is the place for custom DAO methods, and `gf gen ctrl` adds a stub that returns `CodeNotImplemented` for each new endpoint, to be filled in, without touching existing controller methods.
 - For tables with `created_at`, `updated_at` or `deleted_at`, the ORM maintains them ([时间维护](./references/核心组件/数据库ORM/ORM链式操作/ORM链式操作-时间维护/ORM链式操作-时间维护.md)):
   - `created_at` is written on insert and `updated_at` on insert, update and save; setting them in code is redundant.
-  - `Delete()` runs `UPDATE ... SET deleted_at=...`, and every query already gets `deleted_at IS NULL`. `Unscoped()` reads soft-deleted rows or deletes physically.
+  - `Delete()` runs `UPDATE ... SET deleted_at=...`, and every query already gets the matching condition: `deleted_at IS NULL` on a datetime column, `=0` on an integer one, `=false` on a boolean one.
+  - `Unscoped()` reads soft-deleted rows or deletes physically. It turns off all of this maintenance, so an insert or update through it does not set `created_at` or `updated_at`.
   - A datetime `deleted_at` column must be nullable. The column names are configurable under `database` (`createdAt`, `updatedAt`, `deletedAt`).
 - Inside `dao.X.Transaction(ctx, func(ctx context.Context, tx gdb.TX) error { ... })` the transaction travels in the closure's `ctx`: `dao.Y.Ctx(ctx)` calls with that `ctx` join it, calls with the outer `ctx` do not ([闭包操作](./references/核心组件/数据库ORM/ORM事务处理/ORM事务处理-闭包操作.md)).
 - `Scan(&ptr)` with a nil pointer leaves `ptr` nil when no row matches, so "not found" is `ptr == nil`, not `sql.ErrNoRows` ([详情](./references/核心组件/数据库ORM/ORM最佳实践/查询时避免返回对象初始化及sql.ErrNoRows判断.md)).
 - `v:` tags on a `Req` struct are validated before the controller runs ([校验规则](./references/核心组件/数据校验/数据校验-校验规则.md)); the same checks in the controller are dead code.
-- Code samples in a few documents import `github.com/gogf/gf/example/...`. That module was moved to gogf/examples, and those imports do not compile; the documents carry a note saying so.
 
 ## Checking the work
 
